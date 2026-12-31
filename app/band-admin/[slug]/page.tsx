@@ -266,7 +266,7 @@ export default function BandAdminDashboard() {
         )}
 
         <Tabs defaultValue={slug === 'entrepreneurship-committee' ? 'merch' : 'announcements'}>
-          <TabsList className="bg-white mb-6">
+          <TabsList className="mb-6 max-w-full justify-start overflow-x-auto bg-white [scrollbar-width:none]">
             {slug === 'entrepreneurship-committee' && <TabsTrigger value="merch">Merch</TabsTrigger>}
             <TabsTrigger value="announcements">Announcements</TabsTrigger>
             <TabsTrigger value="events">Events</TabsTrigger>

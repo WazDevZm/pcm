@@ -28,6 +28,7 @@ export const ACCOUNTS = [
   { email: 'creativity@cbupcm.online', name: 'Creativity & Arts Band Head', title: 'Creativity & Arts Band head', band: 'creativity-arts-band', panel: '/band-admin/creativity-arts-band', group: 'Bands & committees' },
   { email: 'education@cbupcm.online', name: 'Education Committee Head', title: 'Education Committee head', band: 'education-committee', panel: '/band-admin/education-committee', group: 'Bands & committees' },
   { email: 'catering@cbupcm.online', name: 'Catering Committee Head', title: 'Catering Committee head', band: 'catering-committee', panel: '/band-admin/catering-committee', group: 'Bands & committees' },
+  { email: 'music@cbupcm.online', name: 'Music Committee Head', title: 'Music Committee head', band: 'music-committee', panel: '/band-admin/music-committee', group: 'Bands & committees' },
 ]
 
 const WORDS = ['river', 'mango', 'sunny', 'happy', 'green', 'lemon', 'tiger', 'cloud', 'piano', 'honey', 'eagle', 'bread', 'smile', 'ocean', 'apple', 'zebra', 'light', 'stone', 'music', 'berry', 'maize', 'candle', 'garden', 'basket', 'orange', 'pencil', 'silver', 'window', 'planet', 'butter']
@@ -47,7 +48,7 @@ export function withPasswords({ rotate = false } = {}) {
 }
 
 /** CREDENTIALS.local.md hand-over table */
-export function writeHandover(accounts, site = 'https://pcm-pi.vercel.app') {
+export function writeHandover(accounts, site = 'https://cbupcm.online') {
   const groups = [...new Set(accounts.map((a) => a.group))]
   const md = `# CBU SDA PCM — dashboard logins (PRIVATE — do not commit or share publicly)
 

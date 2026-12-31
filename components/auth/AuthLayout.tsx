@@ -33,7 +33,7 @@ export function AuthLayout({
 
       <main className="flex flex-col px-5 py-6 sm:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo /></Link>
+          <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo theme /></Link>
           <Link href="/" className="inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-navy hover:text-navy-deep">
             <ArrowLeft className="h-4 w-4" /> Home
           </Link>

@@ -176,7 +176,7 @@ export default function MemberDashboard() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
-        <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo /></Link>
+        <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo theme /></Link>
         <Button variant="ghost" onClick={async () => { await signOut(); router.push('/') }}><LogOut /> Sign out</Button>
       </header>
 

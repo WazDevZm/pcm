@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Provision the PCM Supabase project for testing:
- *   1. apply supabase/migrations/006 to 011
+ *   1. apply supabase/migrations/006 to 012
  *   2. create pre-confirmed logins for leadership and band/committee heads
  *   3. assign offices (developer / chairperson / vice chairperson) and band dashboards
  *   4. set redirect URLs, site URL and branded emails
@@ -57,7 +57,7 @@ const lit = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 async function main() {
   // 1. Migration
   if (!args.includes('--skip-migration')) {
-    for (const file of ['006_leadership_and_publicity.sql', '007_member_directory.sql', '008_merch_store.sql', '009_api_access.sql', '010_merch_calls.sql', '011_member_photos.sql']) {
+    for (const file of ['006_leadership_and_publicity.sql', '007_member_directory.sql', '008_merch_store.sql', '009_api_access.sql', '010_merch_calls.sql', '011_member_photos.sql', '012_music_committee.sql']) {
       await sql(fs.readFileSync(path.join(root, 'supabase/migrations', file), 'utf8'))
       console.log(`✓ Applied ${file}`)
     }

@@ -389,7 +389,7 @@ function Brand() {
       className="flex items-center gap-3 shrink-0 min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold"
       aria-label={`${BRAND.name} home`}
     >
-      <PcmLogo tone="onDark" priority />
+      <PcmLogo tone="onDark" priority theme />
     </Link>
   )
 }
@@ -453,7 +453,7 @@ export function SiteNav() {
         onPointerLeave={() => setHover(false)}
         onFocus={(e) => e.target.matches(':focus-visible') && setHover(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(false)}
-        className="island-in pointer-events-auto flex h-16 w-full max-w-md items-center justify-between rounded-full bg-navy-deep/95 pl-4 pr-2.5 text-white shadow-[0_18px_40px_-16px_rgba(10,31,77,0.6)] ring-1 ring-white/10 backdrop-blur-md lg:w-auto lg:max-w-none"
+        className="island-in pointer-events-auto flex h-16 w-full max-w-md items-center sm:max-w-lg justify-between rounded-full bg-navy-deep/95 pl-4 pr-2.5 text-white shadow-[0_18px_40px_-16px_rgba(10,31,77,0.6)] ring-1 ring-white/10 backdrop-blur-md lg:w-auto lg:max-w-none"
       >
         <Brand />
 
