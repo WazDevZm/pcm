@@ -116,7 +116,7 @@ async function main() {
   }
   await sql(statements.join('\n'))
   const check = await sql(
-    `SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS bands FROM public.users u LEFT JOIN public.band_admins ba ON ba.user_id = u.id LEFT JOIN public.committees c ON c.id = ba.committee_id WHERE u.email LIKE '%@cbupcm.test' GROUP BY 1,2,3 ORDER BY 1;`
+    `SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS bands FROM public.users u LEFT JOIN public.band_admins ba ON ba.user_id = u.id LEFT JOIN public.committees c ON c.id = ba.committee_id WHERE u.email LIKE '%@cbupcm.online' GROUP BY 1,2,3 ORDER BY 1;`
   )
   console.table(check)
 

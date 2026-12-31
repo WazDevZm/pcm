@@ -293,7 +293,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
         .join('')}</table>`
     )
     .join('')}
-  <p class="muted" style="margin-top:4mm;font-size:8.5pt">Sign in at ${SITE}/login. The same logins work in the app. They use <code>@cbupcm.test</code> addresses, which are not real inboxes, so “Forgot password?” emails cannot arrive; the developer re-issues passwords instead. Switch to real ministry emails when ready.</p>
+  <p class="muted" style="margin-top:4mm;font-size:8.5pt">Sign in at ${SITE}/login. The same logins work in the app. They use <code>@cbupcm.online</code> addresses, which are not real inboxes, so “Forgot password?” emails cannot arrive; the developer re-issues passwords instead. Switch to real ministry emails when ready.</p>
   <div class="banner ok" style="margin-top:4mm"><b>Active.</b> All 11 logins were signed in on the live site on ${today} and each opened the right dashboard.</div>
   <div class="foot"><span>CBU SDA PCM · Status report${withLogins ? ' · CONFIDENTIAL' : ''}</span><span class="n"></span></div>
 </section>
@@ -333,7 +333,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   </div>
   <h3>Also note</h3>
   <ul class="list">
-    <li>Leadership logins use <code>@cbupcm.test</code> addresses, so password-reset emails cannot reach them; the developer re-issues passwords. Move to real ministry emails when ready.</li>
+    <li>Leadership logins use <code>@cbupcm.online</code> addresses, so password-reset emails cannot reach them; the developer re-issues passwords. Move to real ministry emails when ready.</li>
   </ul>
   <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>

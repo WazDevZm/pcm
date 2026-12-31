@@ -86,7 +86,7 @@ SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS runs
 FROM public.users u
 LEFT JOIN public.band_admins ba ON ba.user_id = u.id
 LEFT JOIN public.committees c ON c.id = ba.committee_id
-WHERE u.email LIKE '%@cbupcm.test'
+WHERE u.email LIKE '%@cbupcm.online'
 GROUP BY 1, 2, 3
 ORDER BY 1;
 `
