@@ -6,7 +6,7 @@
  * Safe to run again: existing accounts get the passwords from credentials.local.json.
  *
  * With --new it also holds the whole database setup, for a brand-new empty project (run that once).
- * Without it, only migrations 006 to 010, for a project that is already set up.
+ * Without it, only migrations 006 to 011, for a project that is already set up.
  *
  *   node scripts/admin/make-sql.mjs [--new] [--rotate]
  */
@@ -19,7 +19,7 @@ const accounts = withPasswords({ rotate: process.argv.includes('--rotate') })
 const isNew = process.argv.includes('--new')
 const migration = (isNew
   ? ['setup.sql']
-  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql']
+  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql', 'migrations/011_member_photos.sql']
 )
   .map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8'))
   .join('\n')

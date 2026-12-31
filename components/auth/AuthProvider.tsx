@@ -14,6 +14,8 @@ export type UserProfile = {
   /** Named leadership office (admins only) — set by an admin or scripts/admin/provision.mjs */
   office?: 'developer' | 'chairperson' | 'vice_chairperson' | null
   phone?: string
+  /** Path in the private avatars bucket (see lib/data/avatar.ts) */
+  avatar_url?: string | null
   created_at: string
   updated_at: string
 } | null

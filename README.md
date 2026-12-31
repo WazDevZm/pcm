@@ -35,9 +35,9 @@ presentation/ Team intro deck (pre-redesign)
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor → New query**, paste the whole of `supabase/setup.sql`, and click **Run**. It creates every table, security rule, trigger and the `media` storage bucket, and adds the nine bands and committees. It’s meant for a new, empty project.
-   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`010`. If you’d rather run them one at a time, use that order.
+   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`011`. If you’d rather run them one at a time, use that order.
    - Existing project (set up before 25 Oct 2026)? Run `supabase/migrations/006_leadership_and_publicity.sql` once, or `npm run provision`.
-   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql` and `010_merch_calls.sql` from `supabase/migrations/`, in that order.
+   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql`, `010_merch_calls.sql` and `011_member_photos.sql` from `supabase/migrations/`, in that order.
    - Every query fails with *"permission denied for table"*? Run `supabase/migrations/009_api_access.sql` once.
    - Optional: run `supabase/seed.sql` afterwards for sample posts and events to test with.
    - Ran `setup.sql` before 18 Oct 2026 and see *"infinite recursion detected in policy"*? Run `supabase/migrations/005_fix_policy_recursion.sql` once.
