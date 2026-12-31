@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { forwardRef, useEffect, useState, type ButtonHTMLAttributes } from 'react'
 import {
+  ArrowRight,
   BookOpen,
   Calendar,
   ChevronDown,
@@ -38,8 +39,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { HavenMonogram, HavenWordmark } from '@/components/brand/HavenLogo'
-import { PcmShield } from '@/components/brand/PcmShield'
+import { PcmLogo, PcmShield } from '@/components/brand/PcmShield'
 import { BRAND } from '@/lib/brand'
 import { MerchCartButton } from '@/components/merch/MerchCartSheet'
 import { useAuth } from '@/components/auth/AuthProvider'
@@ -93,8 +93,8 @@ const isPathActive = (pathname: string, href: string) =>
 
 const navLinkClass = (active?: boolean) =>
   cn(
-    'relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40',
-    active ? 'text-white' : 'text-white/75 hover:text-white hover:bg-white/10',
+    'relative inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gold',
+    active ? 'opacity-100' : 'opacity-80 hover:opacity-100 hover:bg-current/10',
     active &&
       'after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-gold'
   )
@@ -113,16 +113,19 @@ NavTrigger.displayName = 'NavTrigger'
 const panelClass =
   'z-[300] rounded-2xl border border-border bg-white p-2 text-ink shadow-[0_20px_50px_rgba(10,31,77,0.18)]'
 
-function NavFlyout({ groupKey }: { groupKey: NavGroupKey }) {
+function NavFlyout({ groupKey, onOpenChange }: { groupKey: NavGroupKey; onOpenChange: (open: boolean) => void }) {
   const pathname = usePathname()
   const group = navGroups[groupKey]
   const [open, setOpen] = useState(false)
   const active = groupPaths[groupKey].some((p) => pathname.startsWith(p))
 
-  useEffect(() => setOpen(false), [pathname])
+  const change = (v: boolean) => {
+    setOpen(v)
+    onOpenChange(v)
+  }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+    <DropdownMenu open={open} onOpenChange={change} modal={false}>
       <DropdownMenuTrigger asChild>
         <NavTrigger label={group.label} active={active} open={open} />
       </DropdownMenuTrigger>
@@ -175,7 +178,7 @@ function AccountMenu() {
     return (
       <Link
         href="/login"
-        className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+        className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium opacity-85 hover:bg-current/10 hover:opacity-100 transition"
       >
         <LogIn className="h-4 w-4" />
         Sign in
@@ -189,7 +192,7 @@ function AccountMenu() {
         <button
           type="button"
           aria-label="Your account"
-          className="hidden md:flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[13px] font-bold text-white hover:bg-white/20 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="hidden md:flex h-10 w-10 items-center justify-center rounded-full border border-current/25 bg-current/10 text-[13px] font-bold hover:bg-current/20 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
           {user ? initials(profile?.name, user.email) : <User className="h-4 w-4" />}
         </button>
@@ -294,7 +297,7 @@ function MobileSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: 
       <SheetTrigger asChild>
         <button
           type="button"
-          className="lg:hidden flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="lg:hidden flex h-10 w-10 items-center justify-center rounded-full hover:bg-current/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-gold"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" />
@@ -302,18 +305,18 @@ function MobileSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: 
       </SheetTrigger>
       <SheetContent side="right" className="w-full sm:max-w-sm bg-canvas border-border p-0 flex flex-col gap-0">
         <SheetHeader className="px-5 pt-5 pb-4 text-left">
-          <SheetTitle className="font-serif text-2xl text-ink">Menu</SheetTitle>
+          <SheetTitle className="font-display text-2xl text-ink">Menu</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-5">
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-white p-4">
-            <HavenMonogram className="h-12 w-12 text-2xl" />
+            <PcmShield className="h-12" />
             <div className="min-w-0">
               <p className="font-bold text-ink truncate">
                 {user ? `Hi, ${(profile?.name || 'friend').split(' ')[0]}` : `Welcome to ${BRAND.name}`}
               </p>
               <p className="text-[13px] text-muted-foreground leading-snug">
-                {user ? user.email : 'Sign in to RSVP, join bands and track your requests.'}
+                {user ? user.email : 'Join us, or sign in to RSVP and track your requests.'}
               </p>
             </div>
           </div>
@@ -339,11 +342,14 @@ function MobileSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: 
               )}
             </div>
           ) : (
-            <Button asChild size="lg" className="w-full">
-              <Link href="/login" onClick={close}>
-                <LogIn /> Sign in
-              </Link>
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild size="lg" variant="gold">
+                <Link href="/register" onClick={close}>Join PCM</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/login" onClick={close}>Sign in</Link>
+              </Button>
+            </div>
           )}
 
           {sections.map((section) => (
@@ -380,80 +386,106 @@ function Brand() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-3 shrink-0 min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      className="flex items-center gap-3 shrink-0 min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold"
       aria-label={`${BRAND.name} home`}
     >
-      <HavenWordmark tone="onDark" className="text-[28px]" />
-      <span className="h-7 w-px bg-white/25" aria-hidden />
-      <PcmShield className="h-9" priority />
+      <PcmLogo tone="onDark" priority />
     </Link>
   )
 }
 
+/** Longest matching menu entry, e.g. "Welfare Band" on /bands/welfare-band */
+const pageName = (pathname: string) =>
+  [...Object.values(navGroups).flatMap((g) => g.items), { name: 'Merch', href: '/merch' }]
+    .filter((i) => isPathActive(pathname, i.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.name ?? ''
+
+const EASE = 'ease-[cubic-bezier(0.3,1.15,0.4,1)]'
+
 /**
- * Fixed top bar: transparent over the photo header, solid navy once the page scrolls.
- * Renders a spacer so it keeps its place in the header's layout.
+ * Floating menu used on every page. Scrolling down shrinks it to the name of the section or page you are on;
+ * pointing at it, tabbing to it or going back up opens it out again.
+ * A page names its sections with data-nav="…" (see app/page.tsx).
  */
-export function SiteNav({ variant = 'default' }: { variant?: 'default' | 'minimal' }) {
+export function SiteNav() {
+  const { user } = useAuth()
   const pathname = usePathname()
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => setSheetOpen(false), [pathname])
+  const [top, setTop] = useState(true)
+  const [hover, setHover] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [section, setSection] = useState('')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    setSheetOpen(false)
+    setHover(false)
+  }, [pathname])
 
-  if (variant === 'minimal') {
-    return (
-      <header className="relative z-[100] w-full">
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-5 sm:px-6">
-          <Brand />
-          <Button asChild variant="light" size="sm">
-            <Link href="/">Back to home</Link>
-          </Button>
-        </div>
-      </header>
-    )
-  }
+  useEffect(() => {
+    let frame = 0
+    const look = () => {
+      frame = 0
+      setTop(window.scrollY < 80)
+      const passed = [...document.querySelectorAll<HTMLElement>('[data-nav]')].filter((el) => el.getBoundingClientRect().top < window.innerHeight * 0.4)
+      setSection(passed[passed.length - 1]?.dataset.nav ?? '')
+    }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(look)
+    }
+    look()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pathname])
+
+  const here = section || pageName(pathname)
+  const wide = top || hover || menuOpen || !here
+  const slot = cn('hidden overflow-hidden transition-[grid-template-columns,opacity] duration-500 lg:grid', EASE)
 
   return (
-    <>
-      <div className="h-[4.5rem]" aria-hidden />
-      <header
-        className={cn(
-          'fixed inset-x-0 top-0 z-[100] transition-[background-color,box-shadow,backdrop-filter] duration-300',
-          scrolled || sheetOpen
-            ? 'bg-navy-deep/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(10,31,77,0.25)]'
-            : 'bg-gradient-to-b from-navy-deep/40 to-transparent'
-        )}
+    <header className="pointer-events-none fixed inset-x-3 top-3 z-[100] flex justify-center sm:top-5">
+      <div
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+        onPointerLeave={() => setHover(false)}
+        onFocus={(e) => e.target.matches(':focus-visible') && setHover(true)}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(false)}
+        className="island-in pointer-events-auto flex h-16 w-full max-w-md items-center justify-between rounded-full bg-navy-deep/95 pl-4 pr-2.5 text-white shadow-[0_18px_40px_-16px_rgba(10,31,77,0.6)] ring-1 ring-white/10 backdrop-blur-md lg:w-auto lg:max-w-none"
       >
-        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-5 sm:px-6">
-          <Brand />
+        <Brand />
 
-          <nav className="hidden lg:flex flex-1 items-center justify-center gap-0.5" aria-label="Main">
-            <NavFlyout groupKey="bands" />
-            <NavFlyout groupKey="ministry" />
-            <NavFlyout groupKey="discover" />
+        <div aria-hidden className={cn(slot, wide ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr]')}>
+          <span className="min-w-0 overflow-hidden whitespace-nowrap text-sm text-white/80">
+            <span className="block px-7">{here}</span>
+          </span>
+        </div>
+        <div className={cn(slot, wide ? 'grid-cols-[1fr]' : 'grid-cols-[0fr] opacity-0')}>
+          <nav className="flex min-w-0 items-center gap-0.5 overflow-hidden px-1 [&>:first-child]:ml-5 [&>:last-child]:mr-4" aria-label="Main">
+            {(['bands', 'ministry', 'discover'] as const).map((key) => (
+              <NavFlyout key={key} groupKey={key} onOpenChange={setMenuOpen} />
+            ))}
             <Link href="/merch" className={navLinkClass(pathname.startsWith('/merch'))}>
               Merch
             </Link>
           </nav>
-
-          <div className="flex items-center gap-1 sm:gap-1.5 ml-auto shrink-0">
-            <MerchCartButton className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors" />
-            <AccountMenu />
-            <Button asChild variant="gold" className="hidden sm:inline-flex">
-              <Link href="/support">Get involved</Link>
-            </Button>
-            <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen} />
-          </div>
         </div>
-      </header>
-    </>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <MerchCartButton className="relative flex h-10 w-10 items-center justify-center rounded-full opacity-85 transition hover:bg-white/10 hover:opacity-100" />
+          <AccountMenu />
+          <Link
+            href={user ? '/support' : '/register'}
+            className="group ml-1 hidden h-11 items-center gap-2 whitespace-nowrap rounded-full bg-gold px-5 text-sm font-semibold text-ink transition-colors hover:bg-[#e4b457] lg:inline-flex"
+          >
+            {user ? 'Get involved' : 'Join PCM'}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen} />
+        </div>
+      </div>
+    </header>
   )
 }

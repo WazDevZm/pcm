@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  Contact,
   FileText,
   HandHeart,
   Heart,
@@ -13,17 +14,22 @@ import {
   Mail,
   MessageCircle,
   Plus,
+  ShieldCheck,
   ShoppingBag,
+  Terminal,
   Upload,
+  UserPlus,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { AdminPage } from '@/components/admin/kit'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { Badge, IconTile, Notice, cardClass, cardHoverClass } from '@/components/ui/haven'
+import { Badge, IconTile, Notice, cardClass, cardHoverClass } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { getAdminCounts, type AdminCounts, type AdminCountKey } from '@/lib/data/admin'
 import { getAllBandAdmins, getMemberCounts, type PersonRow } from '@/lib/data/queues'
+import { listMembers, type DirectoryMember } from '@/lib/data/members'
+import { CBU_SCHOOLS, RESIDENCE_LABEL, YEARS_OF_STUDY } from '@/lib/cbu'
 import { getBands } from '@/lib/bands'
 import type { Band } from '@/lib/supabase'
 import { OFFICE_LABEL } from '@/lib/brand'
@@ -32,7 +38,7 @@ import { cn } from '@/lib/utils'
 type Tile = { key: AdminCountKey; label: string; icon: LucideIcon; href: string; attention?: boolean }
 
 const LEADER_TILES: Tile[] = [
-  { key: 'users', label: 'Members', icon: Users, href: '/admin/users' },
+  { key: 'users', label: 'Accounts', icon: Users, href: '/admin/users' },
   { key: 'upcomingEvents', label: 'Upcoming events', icon: Calendar, href: '/admin/events' },
   { key: 'posts', label: 'Posts', icon: FileText, href: '/admin/content' },
   { key: 'pendingPrayers', label: 'Active prayers', icon: Heart, href: '/admin/prayers', attention: true },
@@ -64,9 +70,84 @@ function StatTile({ tile, value }: { tile: Tile; value: number | null | undefine
       className={cn(cardClass, cardHoverClass, 'p-5 flex flex-col gap-3', hot && 'bg-gold-soft border-gold/60')}
     >
       <IconTile icon={tile.icon} className={hot ? 'bg-gold text-ink' : undefined} />
-      <span className="font-serif text-3xl leading-none text-ink">{value === undefined ? '…' : value ?? '—'}</span>
+      <span className="font-display text-3xl leading-none text-ink">{value === undefined ? '…' : value ?? '—'}</span>
       <span className="text-sm text-muted-foreground">{tile.label}</span>
     </Link>
+  )
+}
+
+type Shortcut = { label: string; href: string; icon: LucideIcon }
+const REGISTER: Shortcut = { label: 'Register a member', href: '/admin/members/new', icon: UserPlus }
+const DIRECTORY: Shortcut = { label: 'Member directory', href: '/admin/members', icon: Contact }
+const ROLES: Shortcut = { label: 'Users & roles', href: '/admin/users', icon: ShieldCheck }
+const HEADS: Shortcut = { label: 'Assign band heads', href: '/admin/bands', icon: Users }
+
+/** What each office sees first on its panel */
+const OFFICE_PANEL: Record<string, { description: string; shortcuts: Shortcut[]; bandsFirst?: boolean }> = {
+  chairperson: {
+    description: 'The whole ministry in one place: members, care, bands and what needs you today. Gold tiles have items waiting.',
+    shortcuts: [REGISTER, DIRECTORY, HEADS, ROLES],
+  },
+  vice_chairperson: {
+    description: 'Bands, their heads and the people waiting for care. Gold tiles have items waiting.',
+    shortcuts: [HEADS, DIRECTORY, { label: 'Counseling', href: '/admin/counseling', icon: MessageCircle }, { label: 'Volunteers', href: '/admin/volunteers', icon: HandHeart }],
+    bandsFirst: true,
+  },
+  developer: {
+    description: 'Accounts, access and system health, plus everything the leadership sees.',
+    shortcuts: [{ label: 'System checks', href: '/admin/developer', icon: Terminal }, ROLES, DIRECTORY, REGISTER],
+  },
+}
+
+function MembershipOverview() {
+  const [members, setMembers] = useState<DirectoryMember[] | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    listMembers()
+      .then(setMembers)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load members'))
+  }, [])
+
+  const count = (test: (m: DirectoryMember) => boolean) => (members ?? []).filter(test).length
+  const groups: { title: string; rows: [string, number][] }[] = [
+    { title: 'By school', rows: CBU_SCHOOLS.map((s): [string, number] => [s, count((m) => m.school === s)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]) },
+    { title: 'By year', rows: YEARS_OF_STUDY.map((y) => [`Year ${y}`, count((m) => m.year_of_study === y)]) },
+    { title: 'By residence', rows: Object.entries(RESIDENCE_LABEL).map(([k, v]) => [v, count((m) => m.residence_type === k)]) },
+  ]
+
+  return (
+    <section className="mt-12">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h2 className="text-2xl text-ink">
+          {members?.length ? `${members.length} registered ${members.length === 1 ? 'member' : 'members'}` : 'Registered members'}
+        </h2>
+        <Link href="/admin/members" className="text-sm font-semibold text-navy hover:underline">Open directory</Link>
+      </div>
+      {error ? (
+        <Notice tone="error">Could not load members: {error}</Notice>
+      ) : !members ? (
+        <p className="text-muted-foreground">Loading…</p>
+      ) : members.length === 0 ? (
+        <Notice>No one has registered yet. Share the Join page, or register a member yourself.</Notice>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr_1fr]">
+          {groups.map((g) => (
+            <div key={g.title} className={cn(cardClass, 'p-5')}>
+              <h3 className="font-bold text-ink">{g.title}</h3>
+              <dl className="mt-3 divide-y divide-border text-sm">
+                {g.rows.map(([label, n]) => (
+                  <div key={label} className="flex justify-between gap-4 py-2">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="font-bold tabular-nums text-ink">{n}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -123,7 +204,7 @@ function BandsOverview() {
                     )}
                   </div>
                   <p className="text-sm">
-                    <span className="font-serif text-xl text-ink">{members[b.id] ?? 0}</span>
+                    <span className="font-display text-xl text-ink">{members[b.id] ?? 0}</span>
                     <span className="md:hidden text-muted-foreground"> members</span>
                   </p>
                   <Button asChild size="sm" variant="outline">
@@ -154,16 +235,18 @@ export default function AdminDashboard() {
 
   const first = (profile?.name || 'there').split(' ')[0]
   const office = profile?.office ? OFFICE_LABEL[profile.office] : null
+  const panel = profile?.office ? OFFICE_PANEL[profile.office] : undefined
   const tiles = isLeader ? LEADER_TILES : CONTENT_TILES
 
   return (
     <AdminPage
-      eyebrow={office ?? (isLeader ? 'The Haven leadership' : 'Publicity Committee')}
+      eyebrow={office ?? (isLeader ? 'PCM leadership' : 'Publicity Committee')}
       title={`Welcome, ${first}`}
       description={
-        isLeader
+        panel?.description ??
+        (isLeader
           ? 'Everything that needs your attention across the ministry. Gold tiles have items waiting.'
-          : 'You run what visitors see. Posts, events, photos and resources you publish appear on the landing page, across the website and in The Haven app.'
+          : 'You run what visitors see. Posts, events, photos and resources you publish appear on the landing page, across the website and in the mobile app.')
       }
       actions={
         !isLeader || profile?.office ? (
@@ -187,6 +270,16 @@ export default function AdminDashboard() {
         ))}
       </div>
 
+      {isLeader && (
+        <nav aria-label="Shortcuts" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {(panel?.shortcuts ?? [REGISTER, DIRECTORY]).map((s) => (
+            <Link key={s.href} href={s.href} className="flex items-center gap-3 rounded-2xl bg-navy p-4 font-semibold text-white transition-colors hover:bg-navy-deep">
+              <s.icon className="h-5 w-5 text-gold" /> {s.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+
       {!isLeader && (
         <section className="mt-10">
           <h2 className="text-2xl text-ink mb-4">Publish</h2>
@@ -205,7 +298,12 @@ export default function AdminDashboard() {
         </section>
       )}
 
-      {isLeader && <BandsOverview />}
+      {isLeader && (
+        <div className="flex flex-col">
+          <div className={panel?.bandsFirst ? 'order-2' : undefined}><MembershipOverview /></div>
+          <BandsOverview />
+        </div>
+      )}
     </AdminPage>
   )
 }

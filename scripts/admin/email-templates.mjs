@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Branded Supabase auth emails for The Haven.
+ * Branded Supabase auth emails for CBU SDA PCM.
  *
  *   node scripts/admin/email-templates.mjs     writes supabase/email-templates/*.html (paste into
  *                                              Supabase → Authentication → Email Templates)
@@ -25,12 +25,12 @@ const layout = ({ eyebrow, title, body, button, after }) => `<!doctype html>
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0B0F12">
   <tr><td style="background:${NAVY};padding:36px 40px 30px" align="left">
-    <img src="${SITE}/email/the-haven-white.png" width="200" height="34" alt="The Haven" style="display:block;border:0;width:200px;height:auto">
+    <img src="${SITE}/email/cbu-pcm-white.png" width="200" height="48" alt="CBU SDA PCM" style="display:block;border:0;width:200px;height:auto">
   </td></tr>
   <tr><td style="height:4px;background:${GOLD};line-height:4px;font-size:0">&nbsp;</td></tr>
   <tr><td style="padding:40px 40px 8px">
     <p style="margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${NAVY}">${eyebrow}</p>
-    <h1 style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:#0B0F12">${title}</h1>
+    <h1 style="margin:0 0 18px;font-size:30px;line-height:1.2;color:#0B0F12">${title}</h1>
     ${body}
   </td></tr>
   <tr><td style="padding:16px 40px 8px">
@@ -48,7 +48,7 @@ const layout = ({ eyebrow, title, body, button, after }) => `<!doctype html>
       <td style="padding-right:14px;vertical-align:middle"><img src="${SITE}/pcm-shield.png" width="34" height="42" alt="CBU SDA PCM" style="display:block;border:0"></td>
       <td style="vertical-align:middle;font-size:12px;line-height:1.5;color:#5b6472"><b style="color:${NAVY}">CBU SDA PCM</b><br>${MINISTRY}</td>
     </tr></table>
-    <p style="margin:14px 0 0;font-size:12px;color:#8a93a3">You received this because someone used {{ .Email }} with The Haven. If it wasn’t you, you can ignore this email.</p>
+    <p style="margin:14px 0 0;font-size:12px;color:#8a93a3">You received this because someone used {{ .Email }} on the CBU SDA PCM website. If it wasn’t you, you can ignore this email.</p>
   </td></tr>
 </table>
 </td></tr></table>
@@ -62,13 +62,13 @@ export const EMAILS = [
   {
     key: 'confirmation',
     file: 'confirm-signup.html',
-    subject: 'Welcome to The Haven — confirm your email',
+    subject: 'Welcome to CBU SDA PCM: confirm your email',
     html: layout({
       eyebrow: 'Welcome',
-      title: 'You’re in. Welcome to The Haven.',
+      title: 'You’re in. Welcome to PCM.',
       body:
-        p('We’re so glad you’re here. The Haven is home for worship, Bible study, real friendship and service at the Copperbelt University.') +
-        p('Confirm your email to finish setting up your account. Then you can RSVP to events, join a band, send prayer requests and order merch — on the website and in the app.'),
+        p('We’re so glad you’re here. PCM is home for worship, Bible study, real friendship and service at the Copperbelt University.') +
+        p('Confirm your email to finish setting up your account. Then you can RSVP to events, join a band, send prayer requests and order merch.'),
       button: 'Confirm my email',
       after: p('See you at Sabbath worship!'),
     }),
@@ -76,7 +76,7 @@ export const EMAILS = [
   {
     key: 'recovery',
     file: 'reset-password.html',
-    subject: 'Reset your password for The Haven',
+    subject: 'Reset your CBU SDA PCM password',
     html: layout({
       eyebrow: 'Password reset',
       title: 'Choose a new password',
@@ -87,33 +87,33 @@ export const EMAILS = [
   {
     key: 'magic_link',
     file: 'magic-link.html',
-    subject: 'Your sign-in link for The Haven',
+    subject: 'Your CBU SDA PCM sign-in link',
     html: layout({
       eyebrow: 'Sign in',
       title: 'Here’s your sign-in link',
-      body: p('Tap the button to sign in to The Haven. The link works once and expires soon.'),
+      body: p('Tap the button to sign in to CBU SDA PCM. The link works once and expires soon.'),
       button: 'Sign me in',
     }),
   },
   {
     key: 'invite',
     file: 'invite.html',
-    subject: 'You’re invited to The Haven',
+    subject: 'You’re invited to CBU SDA PCM',
     html: layout({
       eyebrow: 'Invitation',
-      title: 'You’ve been invited to The Haven',
-      body: p('A leader at CBU SDA PCM has invited you to join The Haven — the ministry’s website and app for events, bands, prayer and more.'),
+      title: 'You’ve been invited to CBU SDA PCM',
+      body: p('A leader at CBU SDA PCM has invited you to join our website for events, bands, prayer and more.'),
       button: 'Accept the invitation',
     }),
   },
   {
     key: 'email_change',
     file: 'change-email.html',
-    subject: 'Confirm your new email for The Haven',
+    subject: 'Confirm your new email for CBU SDA PCM',
     html: layout({
       eyebrow: 'Account',
       title: 'Confirm your new email address',
-      body: p('Confirm this address to finish changing the email on your Haven account.'),
+      body: p('Confirm this address to finish changing the email on your CBU SDA PCM account.'),
       button: 'Confirm new email',
     }),
   },

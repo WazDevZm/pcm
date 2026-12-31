@@ -4,7 +4,7 @@ import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 
 import { ProductCard } from '@/components/shop/ProductCard';
 import { Button, Chips, EmptyState, Field, Ionicons, Notice, PhotoHeader, Screen, Txt } from '@/components/ui';
-import { MERCH_CATEGORIES, MERCH_HERO_IMAGE, MERCH_PRODUCTS, type MerchCategory } from '@/data/merch';
+import { MERCH_CATEGORIES, MERCH_HERO_IMAGE, useProducts, type MerchCategory } from '@/data/merch';
 import { useCart } from '@/providers/CartProvider';
 import { colors, space } from '@/theme';
 
@@ -34,6 +34,7 @@ function CartButton() {
 
 export default function MerchScreen() {
   const { wishlist, itemCount } = useCart();
+  const all = useProducts();
   const [category, setCategory] = useState<Filter>('all');
   const [query, setQuery] = useState('');
 
@@ -47,22 +48,22 @@ export default function MerchScreen() {
 
   const products = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MERCH_PRODUCTS.filter((p) => {
+    return all.filter((p) => {
       if (category === 'wishlist' && !wishlist.includes(p.slug)) return false;
       if (category !== 'all' && category !== 'wishlist' && p.category !== category) return false;
       if (q && !`${p.name} ${p.description}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [category, query, wishlist]);
+  }, [all, category, query, wishlist]);
 
   return (
     <Screen padded={false}>
       <Tabs.Screen options={{ headerRight: () => <CartButton /> }} />
       <PhotoHeader
         image={MERCH_HERO_IMAGE}
-        eyebrow="The Haven store"
+        eyebrow="The PCM store"
         title="Wear the light"
-        subtitle="Ministry apparel and gifts. Order here, then pay and collect at The Haven merch table."
+        subtitle="Ministry apparel and gifts. Order here, then pay and collect at the PCM merch table."
         height={260}
       />
 
@@ -117,7 +118,7 @@ export default function MerchScreen() {
           />
         )}
 
-        <Notice>Orders are paid on collection at The Haven merch table. A leader will confirm when yours is ready.</Notice>
+        <Notice>Orders are paid on collection at the PCM merch table. A leader will confirm when yours is ready.</Notice>
       </View>
     </Screen>
   );

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 /** Admin page header: eyebrow, serif title, description, optional actions (app: SectionHeader) */
 export function AdminPage({
-  eyebrow = 'The Haven leadership',
+  eyebrow = 'PCM leadership',
   title,
   description,
   actions,

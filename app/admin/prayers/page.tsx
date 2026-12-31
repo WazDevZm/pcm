@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Check, Archive, Heart, RotateCcw } from 'lucide-react'
 import { AdminPage, LoadingRows, StatusTabs, useQueue, when } from '@/components/admin/kit'
-import { Badge, Card, EmptyState, Notice } from '@/components/ui/haven'
+import { Badge, Card, EmptyState, Notice } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { getPrayers, setPrayerStatus, type PrayerRow, type PrayerStatus } from '@/lib/data/queues'
 

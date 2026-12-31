@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Mail, MapPin } from 'lucide-react'
-import { HavenLogo } from '@/components/brand/HavenLogo'
-import { PcmEndorsement } from '@/components/brand/PcmShield'
+import { PcmLogo } from '@/components/brand/PcmShield'
 import { BRAND } from '@/lib/brand'
 
 const footerLinks = {
@@ -29,19 +28,14 @@ const footerLinks = {
 export function HomeFooter() {
   return (
     <footer className="relative overflow-hidden bg-navy-deep text-white">
-      <div
-        className="pointer-events-none absolute -top-40 -right-32 h-96 w-96 rounded-full bg-gold/10 blur-3xl"
-        aria-hidden
-      />
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-16 pb-10 md:pt-20">
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 pt-16 pb-10 md:pt-20">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-10 md:gap-8">
           <div className="col-span-2 md:col-span-5">
             <Link href="/" className="inline-flex mb-5" aria-label={`${BRAND.name} home`}>
-              <HavenLogo tone="onDark" showTagline className="text-lg" />
+              <PcmLogo tone="onDark" />
             </Link>
             <p className="text-white/65 text-sm leading-relaxed max-w-sm">
-              A shelter on campus for worship, Bible study, real friendship and service that carries
-              Christ&apos;s light beyond the classroom.
+              {BRAND.description}
             </p>
             <ul className="mt-6 space-y-2 text-sm text-white/65">
               <li className="flex items-center gap-2">
@@ -73,9 +67,8 @@ export function HomeFooter() {
         </div>
 
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-6">
-          <PcmEndorsement />
           <p className="text-white/45 text-xs text-center sm:text-right">
-            © {new Date().getFullYear()} {BRAND.name} · {BRAND.ministry}
+            © {new Date().getFullYear()} {BRAND.ministry}
           </p>
         </div>
       </div>

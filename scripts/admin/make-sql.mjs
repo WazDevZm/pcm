@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
  * Writes supabase/provision.local.sql (git-ignored): one file to paste into
- * Supabase → SQL Editor → Run. It applies migration 006 and creates every dashboard login
+ * Supabase → SQL Editor → Run. It creates every dashboard login
  * (pre-confirmed, so they can sign in straight away) with its role, office and band.
  * Safe to run again: existing accounts get the passwords from credentials.local.json.
  *
- *   node scripts/admin/make-sql.mjs [--rotate]
+ * With --new it also holds the whole database setup, for a brand-new empty project (run that once).
+ * Without it, only migrations 006 to 010, for a project that is already set up.
+ *
+ *   node scripts/admin/make-sql.mjs [--new] [--rotate]
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,7 +16,13 @@ import { root, withPasswords, writeHandover } from './accounts.mjs'
 
 const lit = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 const accounts = withPasswords({ rotate: process.argv.includes('--rotate') })
-const migration = fs.readFileSync(path.join(root, 'supabase/migrations/006_leadership_and_publicity.sql'), 'utf8')
+const isNew = process.argv.includes('--new')
+const migration = (isNew
+  ? ['setup.sql']
+  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql']
+)
+  .map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8'))
+  .join('\n')
 
 const userBlock = (a) => `
 -- ${a.title}
@@ -63,11 +72,11 @@ ${
 }END $$;
 `
 
-const sql = `-- The Haven: dashboards, bands and logins (PRIVATE — contains passwords; do not commit or share)
--- Paste the whole file into Supabase → SQL Editor → New query → Run. Safe to run more than once.
+const sql = `-- CBU SDA PCM: dashboards, bands and logins (PRIVATE — contains passwords; do not commit or share)
+-- Paste the whole file into Supabase → SQL Editor → New query → Run.${isNew ? ' For a new, empty project: run it once.' : ' Safe to run more than once.'}
 -- Generated ${new Date().toISOString()} by scripts/admin/make-sql.mjs
 
--- ════════════════ 1. Migration 006: offices, Publicity Committee access, new bands ════════════════
+-- ════════════════ 1. ${isNew ? 'Full database setup' : 'Migrations 006 to 008'} ════════════════
 ${migration}
 
 -- ════════════════ 2. Dashboard logins ════════════════
@@ -77,7 +86,7 @@ SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS runs
 FROM public.users u
 LEFT JOIN public.band_admins ba ON ba.user_id = u.id
 LEFT JOIN public.committees c ON c.id = ba.committee_id
-WHERE u.email LIKE '%@thehaven.test'
+WHERE u.email LIKE '%@cbupcm.test'
 GROUP BY 1, 2, 3
 ORDER BY 1;
 `

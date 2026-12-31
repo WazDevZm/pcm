@@ -5,10 +5,10 @@ import { StyleSheet, View } from 'react-native';
 import { Badge, Card, Ionicons, Row, Txt } from '@/components/ui';
 import { resolveImage } from '@/data/images';
 import { formatDateTime } from '@/lib/format';
-import type { HavenEvent } from '@/lib/types';
+import type { PcmEvent } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
 
-export const EVENT_CATEGORY_LABELS: Record<HavenEvent['category'], string> = {
+export const EVENT_CATEGORY_LABELS: Record<PcmEvent['category'], string> = {
   worship: 'Worship',
   outreach: 'Outreach',
   study: 'Study',
@@ -17,7 +17,7 @@ export const EVENT_CATEGORY_LABELS: Record<HavenEvent['category'], string> = {
 };
 
 /** Event summary card with photo, date and location; taps through to the detail screen */
-export function EventCard({ event, index = 0, compact }: { event: HavenEvent; index?: number; compact?: boolean }) {
+export function EventCard({ event, index = 0, compact }: { event: PcmEvent; index?: number; compact?: boolean }) {
   const full = event.max_attendees != null && event.current_attendees >= event.max_attendees;
   return (
     <Card onPress={() => router.push(`/events/${event.id}`)} style={{ padding: 0, overflow: 'hidden' }}>

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
   BookOpen,
   Calendar,
+  Contact,
   FileText,
   HandHeart,
   Heart,
@@ -18,6 +19,7 @@ import {
   Palette,
   MessageCircle,
   ShoppingBag,
+  Store,
   Terminal,
   UserCheck,
   Users,
@@ -25,7 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { HavenMonogram, HavenWordmark } from '@/components/brand/HavenLogo'
+import { PcmLogo, PcmShield } from '@/components/brand/PcmShield'
 import { OFFICE_LABEL } from '@/lib/brand'
 import { FRONTEND_ONLY } from '@/lib/config'
 import { cn } from '@/lib/utils'
@@ -62,7 +64,9 @@ const NAV: { label: string; items: NavItem[] }[] = [
     label: 'Ministry',
     items: [
       { name: 'Bands & committees', href: '/admin/bands', icon: Users, access: 'leader' },
+      { name: 'Merch store', href: '/admin/store', icon: Store, access: 'leader' },
       { name: 'Merch orders', href: '/admin/orders', icon: ShoppingBag, access: 'leader' },
+      { name: 'Member directory', href: '/admin/members', icon: Contact, access: 'leader' },
       { name: 'Users & roles', href: '/admin/users', icon: UserCheck, access: 'leader' },
     ],
   },
@@ -99,7 +103,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <HavenMonogram className="animate-pulse" />
+          <PcmShield className="h-14 animate-pulse" />
           <p className="text-sm">{loading || !profile ? 'Loading…' : 'Redirecting…'}</p>
         </div>
       </div>
@@ -112,7 +116,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2 px-5 pt-6 pb-2">
-        <HavenWordmark className="text-2xl" />
+        <PcmLogo />
       </Link>
       <p className="eyebrow px-5 text-muted-foreground">{isLeader ? 'Leadership' : 'Publicity dashboard'}</p>
 
@@ -147,7 +151,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       <div className="border-t border-border p-4">
         <div className="flex items-center gap-3 mb-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy font-serif text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-white">
             {(profile?.name || 'A').slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
@@ -177,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-canvas text-ink">
       <div className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-border bg-white/90 px-4 py-3 backdrop-blur">
         <Link href="/admin" className="flex items-center gap-2">
-          <HavenWordmark className="text-xl" />
+          <PcmLogo />
           <span className="eyebrow text-muted-foreground">Admin</span>
         </Link>
         <button onClick={() => setOpen(!open)} className="rounded-full p-2 hover:bg-muted" aria-label="Toggle menu">

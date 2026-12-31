@@ -1,20 +1,11 @@
-import { cn } from '@/lib/utils'
-import { contentSectionClass } from '@/lib/site-theme'
 import { HomeFooter } from '@/components/home/HomeFooter'
 
-export function MinistryContent({
-  children,
-  className,
-  showFooter = true,
-}: {
-  children: React.ReactNode
-  className?: string
-  showFooter?: boolean
-}) {
+/** Page content at the site's standard width and spacing, followed by the footer */
+export function MinistryContent({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <section className={cn(contentSectionClass, className)}>{children}</section>
-      {showFooter && <HomeFooter />}
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-6 md:space-y-28 md:py-20">{children}</div>
+      <HomeFooter />
     </>
   )
 }

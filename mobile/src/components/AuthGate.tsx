@@ -36,7 +36,7 @@ export function AuthGate({
         <EmptyState
           icon="shield-outline"
           title={role === 'admin' ? 'Admins only' : 'Leaders only'}
-          body="Your account doesn't have access to this area. Ask a Haven admin to update your role."
+          body="Your account doesn't have access to this area. Ask a PCM admin to update your role."
         />
       </Screen>
     );

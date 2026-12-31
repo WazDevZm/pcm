@@ -2,32 +2,18 @@ import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BRAND } from '@/lib/brand';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
 const PCM_SHIELD = require('@/assets/images/pcm-shield.png');
 const PCM_RATIO = 295 / 363;
 
-/**
- * The Haven logo is text only (brand-kit/logo): gold italic "the", Fraunces Bold "Haven",
- * and a gold full stop — the light.
- */
-export function HavenWordmark({ size = 24, tone = 'navy' }: { size?: number; tone?: 'navy' | 'white' }) {
+/** The PCM shield with the ministry's short name beside it */
+export function PcmWordmark({ size = 20, tone = 'navy' }: { size?: number; tone?: 'navy' | 'white' }) {
   return (
-    <Text accessibilityRole="header" accessibilityLabel={BRAND.name} style={styles.row}>
-      <Text style={[styles.the, { fontSize: size * 0.58 }]}>the </Text>
-      <Text style={[styles.haven, { fontSize: size, color: tone === 'white' ? colors.white : colors.navy }]}>
-        Haven<Text style={{ color: colors.gold }}>.</Text>
-      </Text>
-    </Text>
-  );
-}
-
-/** "H." monogram — same letters as the app icon */
-export function HavenMonogram({ size = 40, tone = 'white' }: { size?: number; tone?: 'navy' | 'white' }) {
-  return (
-    <Text accessibilityLabel={BRAND.name} style={[styles.haven, { fontSize: size, lineHeight: size * 1.1, color: tone === 'white' ? colors.white : colors.navy }]}>
-      H<Text style={{ color: colors.gold }}>.</Text>
-    </Text>
+    <View accessibilityRole="header" accessibilityLabel={BRAND.name} style={styles.row}>
+      <PcmShield height={size * 1.8} />
+      <Text style={[styles.name, { fontSize: size, color: tone === 'white' ? colors.white : colors.navy }]}>{BRAND.name}</Text>
+    </View>
   );
 }
 
@@ -54,9 +40,8 @@ export function PcmEndorsement({ tone = 'navy', height = 44 }: { tone?: 'navy' |
 }
 
 const styles = StyleSheet.create({
-  row: { includeFontPadding: false },
-  the: { fontFamily: fonts.serifItalic, color: colors.gold },
-  haven: { fontFamily: fonts.serifBold, letterSpacing: -0.3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  name: { fontWeight: '800', letterSpacing: -0.3 },
   endorse: { alignItems: 'center', gap: 8 },
   endorseName: { fontSize: 14, fontWeight: '700', letterSpacing: 1.2, textAlign: 'center' },
 });

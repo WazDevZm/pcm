@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'rea
 
 import { QuantityStepper } from '@/components/shop/QuantityStepper';
 import { Button, Card, EmptyState, Field, Ionicons, Notice, OfflineNotice, Screen, SectionHeader, SuccessPanel, Txt } from '@/components/ui';
-import { formatZmw, getProductBySlug } from '@/data/merch';
+import { formatZmw, getProductBySlug, useProducts } from '@/data/merch';
 import { usePrefilled } from '@/hooks/usePrefilled';
 import { placeOrder } from '@/lib/api';
 import { errorMessage, isValidEmail } from '@/lib/format';
@@ -16,6 +16,7 @@ import { colors, radius, space } from '@/theme';
 
 export default function CartScreen() {
   const { user, profile } = useAuth();
+  const products = useProducts();
   const { lines, itemCount, subtotalZmw, setQuantity, remove, clear } = useCart();
 
   const [name, setName] = usePrefilled(profile?.name);
@@ -36,7 +37,7 @@ export default function CartScreen() {
     if (phone.replace(/\D/g, '').length < 9) return setError('Enter a phone number we can reach you on.');
 
     const items: OrderItem[] = lines.flatMap((l) => {
-      const p = getProductBySlug(l.productSlug);
+      const p = getProductBySlug(products, l.productSlug);
       if (!p) return [];
       return [
         {
@@ -76,7 +77,7 @@ export default function CartScreen() {
         <Stack.Screen options={{ title: 'Order placed' }} />
         <SuccessPanel
           title="Order received"
-          body="Pay on collection at The Haven merch table — a leader will confirm your order.">
+          body="Pay on collection at the PCM merch table — a leader will confirm your order.">
           <Card style={{ alignSelf: 'stretch', alignItems: 'center', gap: 4 }}>
             <Txt variant="label" color={colors.navy}>
               Order reference
@@ -103,7 +104,7 @@ export default function CartScreen() {
         <EmptyState
           icon="bag-outline"
           title="Your cart is empty"
-          body="Browse Haven apparel, drinkware and gifts."
+          body="Browse PCM apparel, drinkware and gifts."
           action={
             <Button
               label="Go to the store"
@@ -122,7 +123,7 @@ export default function CartScreen() {
 
         <View style={{ gap: space.md }}>
           {lines.map((l) => {
-            const p = getProductBySlug(l.productSlug);
+            const p = getProductBySlug(products, l.productSlug);
             if (!p) return null;
             const variant = [l.size, l.color?.name].filter(Boolean).join(' · ');
             return (
@@ -166,7 +167,7 @@ export default function CartScreen() {
             <Txt variant="h3">{formatZmw(subtotalZmw)}</Txt>
           </View>
           <Txt variant="small" color={colors.textMuted}>
-            Collect and pay at The Haven merch table. No delivery fees.
+            Collect and pay at the PCM merch table. No delivery fees.
           </Txt>
         </Card>
 
@@ -209,7 +210,7 @@ export default function CartScreen() {
             {error ? <Notice tone="error">{error}</Notice> : null}
             <Button label={`Place order · ${formatZmw(subtotalZmw)}`} icon="checkmark-circle-outline" onPress={submit} loading={busy} />
             <Txt variant="small" color={colors.textMuted} center>
-              No payment is taken in the app. Pay on collection at The Haven merch table.
+              No payment is taken in the app. Pay on collection at the PCM merch table.
             </Txt>
           </View>
         )}

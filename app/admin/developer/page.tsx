@@ -1,10 +1,11 @@
 'use client'
 
+import { SUPABASE_KEY, SUPABASE_URL } from '@/utils/supabase/env'
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Database, KeyRound, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { AdminPage } from '@/components/admin/kit'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { Badge, Card, IconTile, Notice } from '@/components/ui/haven'
+import { Badge, Card, IconTile, Notice } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { OFFICE_LABEL } from '@/lib/brand'
@@ -13,13 +14,11 @@ import { cn } from '@/lib/utils'
 const TABLES = [
   'users', 'posts', 'events', 'committees', 'committee_members', 'band_admins', 'band_announcements',
   'event_attendees', 'prayer_requests', 'counseling_requests', 'volunteers', 'donations', 'orders',
-  'contact_submissions', 'gallery_items', 'resources',
+  'contact_submissions', 'gallery_items', 'resources', 'member_profiles',
 ] as const
 
 type Check = { label: string; ok: boolean; detail: string }
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''
 
 export default function DeveloperPage() {
   const { user, profile, managedBands } = useAuth()
@@ -40,7 +39,7 @@ export default function DeveloperPage() {
       out.push({ label: 'Supabase reachable', ok: res.ok, detail: `${new URL(SUPABASE_URL).host} · ${ms} ms` })
       const providers = Object.entries(s.external ?? {}).filter(([, v]) => v === true).map(([k]) => k)
       out.push({ label: 'Email sign-in', ok: Boolean(s.external?.email), detail: s.mailer_autoconfirm ? 'No confirmation needed' : 'Email confirmation required' })
-      out.push({ label: 'Google sign-in', ok: Boolean(s.external?.google), detail: s.external?.google ? 'Enabled' : 'Not enabled — add the Google OAuth client in Supabase' })
+      out.push({ label: 'New sign-ups', ok: !s.disable_signup, detail: s.disable_signup ? 'Turned off in Supabase, so nobody can register' : 'Open' })
       out.push({ label: 'Providers', ok: providers.length > 0, detail: providers.join(', ') || 'none' })
     } catch (err) {
       out.push({ label: 'Supabase reachable', ok: false, detail: err instanceof Error ? err.message : 'Network error' })
@@ -52,6 +51,9 @@ export default function DeveloperPage() {
       ok: !officeErr && Array.isArray(officeCol),
       detail: officeErr ? officeErr.message : 'users.office present',
     })
+
+    const { error: memberErr } = await supabase.from('member_profiles').select('user_id').limit(1)
+    out.push({ label: 'Migration 007 (member directory)', ok: !memberErr, detail: memberErr ? memberErr.message : 'member_profiles present' })
 
     const { error: bucketErr } = await supabase.storage.from('media').list('', { limit: 1 })
     out.push({ label: 'Storage bucket “media”', ok: !bucketErr, detail: bucketErr ? bucketErr.message : 'Readable' })

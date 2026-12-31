@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Provision The Haven's Supabase project for testing:
- *   1. apply supabase/migrations/006_leadership_and_publicity.sql
+ * Provision the PCM Supabase project for testing:
+ *   1. apply supabase/migrations/006 to 010
  *   2. create pre-confirmed logins for leadership and band/committee heads
  *   3. assign offices (developer / chairperson / vice chairperson) and band dashboards
- *   4. turn on Google sign-in and set redirect URLs (when Google credentials are present)
+ *   4. set redirect URLs, site URL and branded emails
  *
- * Reads SUPABASE_ACCESS_TOKEN (+ optional GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) from .env.admin.local.
+ * Reads SUPABASE_ACCESS_TOKEN from .env.admin.local.
  * The service key is fetched in memory and never written to disk.
  * Writes the logins to CREDENTIALS.local.md (git-ignored). Safe to run again: passwords come from
  * credentials.local.json (see accounts.mjs); pass --rotate for new ones.
@@ -57,9 +57,10 @@ const lit = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 async function main() {
   // 1. Migration
   if (!args.includes('--skip-migration')) {
-    const migration = fs.readFileSync(path.join(root, 'supabase/migrations/006_leadership_and_publicity.sql'), 'utf8')
-    await sql(migration)
-    console.log('✓ Applied 006_leadership_and_publicity.sql')
+    for (const file of ['006_leadership_and_publicity.sql', '007_member_directory.sql', '008_merch_store.sql', '009_api_access.sql', '010_merch_calls.sql']) {
+      await sql(fs.readFileSync(path.join(root, 'supabase/migrations', file), 'utf8'))
+      console.log(`✓ Applied ${file}`)
+    }
   }
 
   // 2. Service client (in memory only)
@@ -115,28 +116,21 @@ async function main() {
   }
   await sql(statements.join('\n'))
   const check = await sql(
-    `SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS bands FROM public.users u LEFT JOIN public.band_admins ba ON ba.user_id = u.id LEFT JOIN public.committees c ON c.id = ba.committee_id WHERE u.email LIKE '%@thehaven.test' GROUP BY 1,2,3 ORDER BY 1;`
+    `SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS bands FROM public.users u LEFT JOIN public.band_admins ba ON ba.user_id = u.id LEFT JOIN public.committees c ON c.id = ba.committee_id WHERE u.email LIKE '%@cbupcm.test' GROUP BY 1,2,3 ORDER BY 1;`
   )
   console.table(check)
 
-  // 4. Auth settings: redirect URLs, site URL and Google
+  // 4. Auth settings: redirect URLs, site URL and emails
   const auth = await api('GET', '/config/auth')
   const allow = new Set((auth.uri_allow_list || '').split(',').map((s) => s.trim()).filter(Boolean))
-  ;['http://localhost:3000/**', 'exp://**', 'thehaven://**'].forEach((u) => allow.add(u))
+  ;['http://localhost:3000/**', 'exp://**', 'cbupcm://**'].forEach((u) => allow.add(u))
   if (site) allow.add(`${site}/**`)
   // Email links (confirm, reset) land on the live site, not localhost
   const siteUrl = site ?? 'https://pcm-pi.vercel.app'
   allow.add(`${siteUrl}/**`)
   const patch = { uri_allow_list: [...allow].join(','), site_url: siteUrl, ...authEmailConfig() }
-  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
-    Object.assign(patch, {
-      external_google_enabled: true,
-      external_google_client_id: env.GOOGLE_CLIENT_ID,
-      external_google_secret: env.GOOGLE_CLIENT_SECRET,
-    })
-  }
   await api('PATCH', '/config/auth', patch)
-  console.log(`✓ Auth settings updated: site URL ${siteUrl}, branded emails${patch.external_google_enabled ? ', Google sign-in on' : ' (Google credentials not set — Google left as is)'}`)
+  console.log(`✓ Auth settings updated: site URL ${siteUrl}, branded emails`)
   console.log('  Redirect URLs:', patch.uri_allow_list)
 
   // 5. Hand-over file

@@ -61,7 +61,7 @@ export default function EventDetailScreen() {
     try {
       await Share.share({
         title: event.title,
-        message: `${event.title}\n${formatLongDate(event.date)} · ${formatTime(event.date)}\n${event.location}\n\nSee you at The Haven!`,
+        message: `${event.title}\n${formatLongDate(event.date)} · ${formatTime(event.date)}\n${event.location}\n\nSee you at CBU SDA PCM!`,
       });
     } catch {
       // Share sheet dismissed or unavailable — nothing to do

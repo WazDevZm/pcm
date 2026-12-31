@@ -1,6 +1,7 @@
 "use client"
 
 import { Heart, Send, Shield, Users } from "lucide-react"
+import { Notice, fieldClass, labelClass } from "@/components/ui/kit"
 import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -82,27 +83,26 @@ export default function PrayerRequestPage() {
   return (
     <MinistryPageShell
       heroImage="/Features/KCM_0729.jpg"
-      eyebrow="We pray with you"
       title="Prayer requests"
       subtitle="Submit your prayer requests and join our community in lifting each other up in prayer and faith."
     >
       <MinistryContent>
-      <section id="prayer-content" className="py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance text-ink">Submit Prayer Request</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-pretty">
+      <section id="prayer-content">
+        <div>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Submit Prayer Request</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
               Our prayer team is committed to praying for your needs. All requests are kept confidential.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             <div className="lg:col-span-2">
-              <div className="rounded-2xl bg-white border border-border shadow-[0_4px_12px_rgba(11,15,18,0.04)] p-8">
+              <div className="rounded-[1.75rem] border border-border bg-white p-8">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium mb-2 text-ink/80">
+                      <label htmlFor="name" className={labelClass}>
                         Name (Optional)
                       </label>
                       <input
@@ -111,12 +111,12 @@ export default function PrayerRequestPage() {
                         value={formData.name}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
                         disabled={formData.anonymous}
-                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-navy focus:border-transparent disabled:bg-muted disabled:text-[#8a93a3]"
+                        className={fieldClass}
                         placeholder="Your name"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium mb-2 text-ink/80">
+                      <label htmlFor="email" className={labelClass}>
                         Email (Optional)
                       </label>
                       <input
@@ -125,14 +125,14 @@ export default function PrayerRequestPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({...formData, email: e.target.value})}
                         disabled={formData.anonymous}
-                        className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-navy focus:border-transparent disabled:bg-muted disabled:text-[#8a93a3]"
+                        className={fieldClass}
                         placeholder="your.email@example.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="requestType" className="block text-sm font-medium mb-2 text-ink/80">
+                    <label htmlFor="requestType" className={labelClass}>
                       Prayer Category
                     </label>
                     <select
@@ -140,7 +140,7 @@ export default function PrayerRequestPage() {
                       value={formData.requestType}
                       onChange={(e) => setFormData({...formData, requestType: e.target.value})}
                       required
-                      className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-navy focus:border-transparent"
+                      className={`${fieldClass} select-field`}
                     >
                       <option value="">Select a category</option>
                       <option value="health">Health & Healing</option>
@@ -154,7 +154,7 @@ export default function PrayerRequestPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium mb-2 text-ink/80">
+                    <label htmlFor="message" className={labelClass}>
                       Prayer Request
                     </label>
                     <textarea
@@ -162,7 +162,7 @@ export default function PrayerRequestPage() {
                       rows={6}
                       value={formData.message}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
-                      className="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-navy focus:border-transparent resize-none"
+                      className={`${fieldClass} resize-none py-3`}
                       placeholder="Please share your prayer request..."
                       required
                     />
@@ -182,16 +182,16 @@ export default function PrayerRequestPage() {
                   </div>
 
                   {submitted && (
-                    <p role="status" className="rounded-lg bg-green-50 ring-1 ring-green-200 px-4 py-3 text-green-800 text-sm text-center">
+                    <Notice tone="success">
                       Thank you. Your prayer request has been sent to our prayer team.
-                    </p>
+                    </Notice>
                   )}
                   {error && (
-                    <p role="alert" className="rounded-lg bg-red-50 ring-1 ring-red-200 px-4 py-3 text-red-700 text-sm text-center">
+                    <Notice tone="error">
                       {error}
-                    </p>
+                    </Notice>
                   )}
-                  <Button type="submit" disabled={submitting} className="w-full bg-navy text-white hover:bg-navy/90 rounded-lg py-3 font-normal text-base">
+                  <Button type="submit" disabled={submitting} className="w-full">
                     <Send className="w-4 h-4 mr-2" />
                     {submitting ? 'Submitting...' : 'Submit Prayer Request'}
                   </Button>
@@ -200,8 +200,8 @@ export default function PrayerRequestPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="rounded-2xl bg-white border border-border shadow-[0_4px_12px_rgba(11,15,18,0.04)] p-6">
-                <h3 className="text-lg font-semibold mb-4 text-ink">Prayer Categories</h3>
+              <div className="rounded-[1.75rem] border border-border bg-white p-6">
+                <h3 className="text-xl font-bold tracking-tight mb-4 text-ink">Prayer Categories</h3>
                 <div className="space-y-3">
                   {prayerCategories.map((category, index) => {
                     const IconComponent = category.icon
@@ -215,15 +215,15 @@ export default function PrayerRequestPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-border shadow-[0_4px_12px_rgba(11,15,18,0.04)] p-6">
-                <h3 className="text-lg font-semibold mb-4 text-ink">Prayer Promise</h3>
+              <div className="rounded-[1.75rem] border border-border bg-white p-6">
+                <h3 className="text-xl font-bold tracking-tight mb-4 text-ink">Prayer Promise</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   "Therefore I tell you, whatever you ask for in prayer, believe that you have received it, and it will be yours." - Mark 11:24
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white border border-border shadow-[0_4px_12px_rgba(11,15,18,0.04)] p-6">
-                <h3 className="text-lg font-semibold mb-4 text-ink">Confidentiality</h3>
+              <div className="rounded-[1.75rem] border border-border bg-white p-6">
+                <h3 className="text-xl font-bold tracking-tight mb-4 text-ink">Confidentiality</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   All prayer requests are kept strictly confidential and shared only with our prayer team.
                 </p>

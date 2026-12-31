@@ -6,7 +6,7 @@ import { Calendar, Clock, MapPin, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MinistryPageShell } from "@/components/layout/MinistryPageShell"
 import { MinistryContent } from "@/components/layout/MinistryContent"
-import { Badge, Notice, cardClass } from "@/components/ui/haven"
+import { Badge, Notice, cardClass } from "@/components/ui/kit"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/components/auth/AuthProvider"
 import type { Event } from "@/lib/supabase"
@@ -161,12 +161,11 @@ export default function EventsPage() {
   return (
     <MinistryPageShell
       heroImage="/Features/KCM_0741.jpg"
-      eyebrow="Coming up"
       title="Events"
       subtitle="Worship, study nights, outreach and fellowship. RSVP so we know you're coming."
     >
       <MinistryContent>
-        <div id="events-content" className="max-w-4xl mx-auto">
+        <div id="events-content">
           {!events && (
             <div className="space-y-4">
               {[0, 1, 2].map((i) => (
@@ -183,7 +182,7 @@ export default function EventsPage() {
                   <div className="flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-0 sm:h-20 sm:w-20 shrink-0 rounded-2xl sm:bg-navy sm:text-white">
                     <span className="flex h-14 w-14 sm:h-auto sm:w-auto flex-col items-center justify-center rounded-2xl bg-navy text-white sm:bg-transparent">
                       <span className="eyebrow !text-[10px] text-gold">{event.month}</span>
-                      <span className="font-serif text-2xl sm:text-3xl leading-none">{event.day}</span>
+                      <span className="font-display text-2xl sm:text-3xl leading-none">{event.day}</span>
                     </span>
                     {attending && <Badge tone="success" className="sm:hidden">Attending</Badge>}
                   </div>

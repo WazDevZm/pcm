@@ -24,7 +24,7 @@ function OrderList({ userId }: { userId: string }) {
         <EmptyState
           icon="receipt-outline"
           title="No orders yet"
-          body="Orders you place in the Haven store show up here."
+          body="Orders you place in the PCM store show up here."
           action={<Button label="Browse the store" href="/merch" />}
         />
       ) : (
@@ -60,7 +60,7 @@ function OrderList({ userId }: { userId: string }) {
         })
       )}
       {(orders.data ?? []).length ? (
-        <Notice>Pay on collection at The Haven merch table. A leader will update the status as your order is prepared.</Notice>
+        <Notice>Pay on collection at the PCM merch table. A leader will update the status as your order is prepared.</Notice>
       ) : null}
     </Screen>
   );

@@ -261,6 +261,33 @@ export const DEFAULT_BANDS: Band[] = [
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
+  {
+    id: 'band-entrepreneurship',
+    slug: 'entrepreneurship-committee',
+    name: 'Entrepreneurship Committee',
+    description:
+      'The Entrepreneurship Committee runs the PCM merch store and helps students turn ideas and skills into small businesses.',
+    focus_area: 'Business & Merch Store',
+    meeting_time: 'To be announced',
+    meeting_location: 'To be announced',
+    leader_id: null,
+    activities: ['PCM merch store', 'Product design', 'Orders & collection', 'Student business ideas'],
+    mission: 'To use business skills to serve God, support the ministry and equip students for work.',
+    responsibilities: 'Choose, price and photograph merch, keep the online store up to date and hand over orders on campus.',
+    how_to_join: 'Choose “Join this band” on this page or talk to a PCM leader after Sabbath worship.',
+    important_info: undefined,
+    hero_image_url: 'local:kcm_0549',
+    leader_name: 'Coordinator TBD',
+    leader_position: 'Entrepreneurship Committee Chair',
+    leader_tenure: 'Academic Year 2026–2027',
+    leader_image_url: undefined,
+    leader_email: undefined,
+    leader_phone: undefined,
+    is_band: true,
+    sort_order: 10,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
 ]
 
 export const DEFAULT_BAND_ANNOUNCEMENTS: Record<string, BandAnnouncement[]> = {

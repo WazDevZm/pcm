@@ -1,6 +1,3 @@
-import { ministryImage } from './site-images'
-import type { ArtKind } from '@/components/merch/ProductArt'
-
 export type MerchCategory =
   | 'apparel'
   | 'drinkware'
@@ -44,9 +41,14 @@ export const APPAREL_COLORS: MerchColor[] = [
   { id: 'maroon', name: 'Maroon', hex: '#7f1d1d' },
 ]
 
-/** Store hero — local ministry photography (no external CDN) */
+/** Placeholder photos until the Entrepreneurship Committee uploads pictures of the real items */
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?w=1000&h=1000&fit=crop&q=75&fm=jpg`
+export const isPlaceholderPhoto = (src: string) => src.startsWith('https://images.unsplash.com/')
+
+/** Store hero */
 export const MERCH_HERO_IMAGE = '/Slider/KCM_0799.jpg'
 
+/** Starting catalogue: seeds the merch_products table (migration 008) and stands in when the database is offline */
 export const MERCH_PRODUCTS: MerchProduct[] = [
   {
     id: 'pcm-tee-classic',
@@ -54,15 +56,14 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     name: 'PCM Classic T-Shirt',
     description: 'Soft cotton tee with embroidered PCM logo. Everyday campus wear.',
     longDescription:
-      'Our best-selling ministry tee is made from breathable cotton with a durable PCM logo print. Perfect for Sabbath, Bible study, and casual campus days. Machine washable.',
+      'Our ministry tee is made from breathable cotton with a durable PCM logo print. Perfect for Sabbath, Bible study, and casual campus days. Machine washable.',
     category: 'apparel',
     priceZmw: 250,
     compareAtPriceZmw: 300,
-    image: ministryImage(0),
-    images: [ministryImage(0), ministryImage(1), ministryImage(2)],
+    image: unsplash('1521572163474-6864f9cf17ab'),
     sizes: APPAREL_SIZES,
     colors: APPAREL_COLORS,
-    badge: 'Best seller',
+    badge: 'New',
     inStock: true,
     featured: true,
   },
@@ -75,8 +76,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
       'Stay warm on cool Kitwe evenings with our premium hoodie. Features ribbed cuffs, adjustable drawstring, and bold PCM branding.',
     category: 'apparel',
     priceZmw: 450,
-    image: ministryImage(3),
-    images: [ministryImage(3), ministryImage(4)],
+    image: unsplash('1620799140188-3b2a02fd9a77'),
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: [
       { id: 'navy', name: 'Navy', hex: '#0f2d6e' },
@@ -92,7 +92,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Smart polo for outreach events and formal ministry occasions.',
     category: 'apparel',
     priceZmw: 320,
-    image: ministryImage(5),
+    image: unsplash('1671438118097-479e63198629'),
     sizes: APPAREL_SIZES,
     colors: [
       { id: 'navy', name: 'Navy', hex: '#0f2d6e' },
@@ -107,7 +107,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Adjustable cap with embroidered logo. One size.',
     category: 'apparel',
     priceZmw: 180,
-    image: ministryImage(6),
+    image: unsplash('1588850561407-ed78c282e89b'),
     sizes: ['One Size'],
     colors: [
       { id: 'navy', name: 'Navy', hex: '#0f2d6e' },
@@ -122,7 +122,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Mid-weight crew neck sweatshirt for cool season ministry.',
     category: 'apparel',
     priceZmw: 380,
-    image: ministryImage(7),
+    image: unsplash('1620799140408-edc6dcb6d633'),
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     inStock: true,
   },
@@ -133,8 +133,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: '750ml stainless bottle with PCM logo. Keeps drinks cold for hours.',
     category: 'drinkware',
     priceZmw: 145,
-    image: ministryImage(0),
-    images: [ministryImage(0), ministryImage(1)],
+    image: unsplash('1602143407151-7111542de6e8'),
     inStock: true,
     featured: true,
   },
@@ -145,7 +144,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Ceramic-lined travel mug with spill-resistant lid.',
     category: 'drinkware',
     priceZmw: 165,
-    image: ministryImage(2),
+    image: unsplash('1514228742587-6b1558fcca3d'),
     inStock: true,
   },
   {
@@ -155,7 +154,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Heavy-duty tote for books, Bibles, and outreach materials.',
     category: 'bags',
     priceZmw: 150,
-    image: ministryImage(4),
+    image: unsplash('1544816155-12df9643f363'),
     inStock: true,
     featured: true,
   },
@@ -166,7 +165,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Lightweight bag for events, sports ministry, and giveaways.',
     category: 'bags',
     priceZmw: 95,
-    image: ministryImage(5),
+    image: unsplash('1553062407-98eeb64c6a62'),
     inStock: true,
   },
   {
@@ -176,7 +175,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Smooth-writing ballpoints with PCM logo barrel.',
     category: 'stationery',
     priceZmw: 45,
-    image: ministryImage(6),
+    image: unsplash('1585336261022-680e295ce3fe'),
     inStock: true,
   },
   {
@@ -186,7 +185,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Lined 160-page notebook with matte PCM cover.',
     category: 'stationery',
     priceZmw: 85,
-    image: ministryImage(7),
+    image: unsplash('1531346878377-a5be20888e57'),
     inStock: true,
   },
   {
@@ -196,7 +195,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Guided sections for prayers, sermon notes, and reflections.',
     category: 'stationery',
     priceZmw: 120,
-    image: ministryImage(0),
+    image: unsplash('1517842645767-c639042777db'),
     inStock: true,
   },
   {
@@ -206,7 +205,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: '12 vinyl stickers — logos, verses, and campus ministry themes.',
     category: 'gifts',
     priceZmw: 35,
-    image: ministryImage(1),
+    image: unsplash('1758548556741-3aafad028b25'),
     sizes: ['One Size'],
     inStock: true,
   },
@@ -217,7 +216,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Embossed PCM motto wristbands for outreach tables.',
     category: 'accessories',
     priceZmw: 40,
-    image: ministryImage(2),
+    image: unsplash('1671580704761-0158e63e9a99'),
     inStock: true,
   },
   {
@@ -227,7 +226,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Breakaway lanyard with clear ID pouch. Event staff essential.',
     category: 'accessories',
     priceZmw: 55,
-    image: ministryImage(3),
+    image: unsplash('1783120947325-56ae2d32b98e'),
     inStock: true,
   },
   {
@@ -237,7 +236,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Collectible enamel pin with PCM crest design.',
     category: 'gifts',
     priceZmw: 65,
-    image: ministryImage(4),
+    image: unsplash('1608147152875-b0eb0c53d491'),
     inStock: true,
   },
   {
@@ -248,7 +247,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     category: 'apparel',
     priceZmw: 220,
     compareAtPriceZmw: 280,
-    image: ministryImage(5),
+    image: unsplash('1609803384069-19f3e5a70e75'),
     sizes: ['One Size'],
     inStock: true,
   },
@@ -259,7 +258,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     description: 'Pre-loaded with PCM resources, sermons folder, and event media kit.',
     category: 'gifts',
     priceZmw: 175,
-    image: ministryImage(6),
+    image: unsplash('1551818014-7c8ace9c1b5c'),
     inStock: false,
   },
 ]
@@ -281,46 +280,8 @@ export function formatZmw(amount: number): string {
   return `K${Math.round(amount).toLocaleString('en-ZM')}`
 }
 
-export function getProductById(id: string): MerchProduct | undefined {
-  return MERCH_PRODUCTS.find((p) => p.id === id)
-}
-
-/** Illustration kind and default colour for each product (components/merch/ProductArt) */
-const PRODUCT_ART: Record<string, { kind: ArtKind; color: string }> = {
-  'pcm-classic-tee': { kind: 'tee', color: '#0f2d6e' },
-  'pcm-hoodie': { kind: 'hoodie', color: '#0f2d6e' },
-  'pcm-polo-shirt': { kind: 'polo', color: '#0f2d6e' },
-  'pcm-cap': { kind: 'cap', color: '#0f2d6e' },
-  'pcm-crew-sweatshirt': { kind: 'sweatshirt', color: '#5b6472' },
-  'branded-water-bottle': { kind: 'bottle', color: '#0f2d6e' },
-  'pcm-travel-mug': { kind: 'mug', color: '#0B0F12' },
-  'canvas-tote-bag': { kind: 'tote', color: '#e9dcc3' },
-  'drawstring-gym-bag': { kind: 'drawstring', color: '#0B0F12' },
-  'branded-pen-set': { kind: 'pens', color: '#0f2d6e' },
-  'ministry-notebook': { kind: 'notebook', color: '#0f2d6e' },
-  'prayer-journal': { kind: 'journal', color: '#7f1d1d' },
-  'sticker-pack': { kind: 'stickers', color: '#0f2d6e' },
-  'silicone-wristbands': { kind: 'wristbands', color: '#ffffff' },
-  'pcm-lanyard': { kind: 'lanyard', color: '#0f2d6e' },
-  'enamel-pin-badge': { kind: 'pin', color: '#0f2d6e' },
-  'ministry-scarf': { kind: 'scarf', color: '#7f1d1d' },
-  'branded-usb-drive': { kind: 'usb', color: '#0f2d6e' },
-}
-
-/** Illustration for a product, in the chosen colour when there is one */
-export function productArt(product: Pick<MerchProduct, 'slug' | 'colors'>, colorHex?: string) {
-  const art = PRODUCT_ART[product.slug] ?? { kind: 'tee' as ArtKind, color: '#0f2d6e' }
-  return { kind: art.kind, color: colorHex ?? product.colors?.[0]?.hex ?? art.color }
-}
-
-export function getProductBySlug(slug: string): MerchProduct | undefined {
-  return MERCH_PRODUCTS.find((p) => p.slug === slug)
-}
-
-export function getRelatedProducts(product: MerchProduct, limit = 4): MerchProduct[] {
-  return MERCH_PRODUCTS.filter(
-    (p) => p.category === product.category && p.id !== product.id && p.inStock
-  ).slice(0, limit)
+export function getRelatedProducts(product: MerchProduct, all: MerchProduct[], limit = 4): MerchProduct[] {
+  return all.filter((p) => p.category === product.category && p.id !== product.id && p.inStock).slice(0, limit)
 }
 
 export function generateOrderId(): string {

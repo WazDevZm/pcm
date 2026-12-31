@@ -43,6 +43,7 @@ export default function RootLayout() {
             }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="login" options={{ presentation: 'modal', title: 'Sign in' }} />
+            <Stack.Screen name="new-password" options={{ title: 'New password' }} />
             <Stack.Screen name="cart" options={{ presentation: 'modal', title: 'Your cart' }} />
             <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
           </Stack>

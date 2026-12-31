@@ -1,6 +1,12 @@
-import { redirect } from 'next/navigation'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { RegisterForm } from '@/components/auth/RegisterForm'
 
-/** Members join with Google on the sign-in page (their account is created on first sign-in) */
+export const metadata = { title: 'Join | CBU SDA PCM' }
+
 export default function RegisterPage() {
-  redirect('/login')
+  return (
+    <AuthLayout wide title="Join the family" subtitle="Tell us who you are so we can look out for you on campus.">
+      <RegisterForm />
+    </AuthLayout>
+  )
 }

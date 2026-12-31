@@ -266,7 +266,7 @@ export default function CounselingScreen() {
               {error ? <Notice tone="error">{error}</Notice> : null}
               <Button label="Send request" icon="send-outline" onPress={submit} loading={busy} />
               <Txt variant="small" color={colors.textMuted} center>
-                Your request is only visible to The Haven pastoral team.
+                Your request is only visible to the PCM pastoral team.
               </Txt>
             </View>
           )}

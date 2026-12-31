@@ -6,11 +6,11 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { Button } from '@/components/ui/button'
-import { Notice } from '@/components/ui/haven'
+import { Notice } from '@/components/ui/kit'
 import { supabase } from '@/lib/supabase'
 
 /**
- * Where Google sign-in and email links return to. supabase-js reads the session from the URL;
+ * Where email confirmation links return to. supabase-js reads the session from the URL;
  * this page waits for it, reports any error, then continues to `next`.
  */
 export default function AuthCallbackPage() {
@@ -36,14 +36,14 @@ export default function AuthCallbackPage() {
     const finish = (welcome: boolean) => {
       if (done) return
       done = true
-      if (welcome) toast.success('Welcome to The Haven — your email is confirmed')
+      if (welcome) toast.success('Welcome to CBU SDA PCM — your email is confirmed')
       router.replace(target)
     }
-    const isSignup = hash.get('type') === 'signup'
+    const isSignup = hash.get('type') === 'signup' || url.searchParams.has('code')
     const { data: sub } = client.auth.onAuthStateChange((_e, session) => session && finish(isSignup))
     client.auth.getSession().then(({ data }) => data.session && finish(isSignup))
     const timer = setTimeout(() => {
-      if (!done) setError('We couldn’t finish signing you in. The link may have expired — please try again.')
+      if (!done) setError('We couldn’t sign you in from this link. If you opened it on a different phone or browser, your email is still confirmed, so just sign in.')
     }, 10000)
     return () => {
       clearTimeout(timer)

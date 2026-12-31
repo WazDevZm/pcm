@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Download, ImagePlus, Loader2, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { cardClass, cardHoverClass, fieldClass, labelClass } from '@/components/ui/haven'
+import { cardClass, cardHoverClass, fieldClass, labelClass } from '@/components/ui/kit'
 import { cn } from '@/lib/utils'
 import { studioFontVariables } from './fonts'
 import {
@@ -207,7 +207,7 @@ function FieldInput({ field, state, setState }: { field: Field; state: PosterSta
   )
 }
 
-const DRAFT_KEY = (id: string) => `haven-studio:${id}`
+const DRAFT_KEY = (id: string) => `pcm-studio:${id}`
 
 function loadDraft(t: Template): PosterState {
   try {
@@ -284,7 +284,7 @@ function Editor({ template, onBack }: { template: Template; onBack: () => void }
           <ArrowLeft className="h-4 w-4" /> All templates
         </button>
         <div>
-          <h2 className="font-serif text-3xl text-ink">{template.name}</h2>
+          <h2 className="font-display text-3xl text-ink">{template.name}</h2>
           <p className="text-muted-foreground">{template.blurb}</p>
         </div>
 

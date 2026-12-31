@@ -6,7 +6,10 @@ import { useAuth } from '@/components/auth/AuthProvider'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { HavenWordmark } from '@/components/brand/HavenLogo'
+import { PcmLogo } from '@/components/brand/PcmShield'
+import { MembershipCard } from '@/components/members/MembershipCard'
+import { getMyRegistrations, type MyRegistration } from '@/lib/data/merch-calls'
+import { getMyMembership, type MemberDetails } from '@/lib/data/members'
 import { Input } from '@/components/ui/input'
 import { getMemberData, updateMyProfile, type MemberData } from '@/lib/data/admin'
 import {
@@ -33,6 +36,7 @@ const statusColor = (status: string) => {
     case 'scheduled':
     case 'confirmed':
     case 'ready': return 'bg-navy-soft text-navy'
+    case 'paid':
     case 'answered':
     case 'completed':
     case 'collected': return 'bg-emerald-50 text-emerald-700'
@@ -87,6 +91,9 @@ export default function MemberDashboard() {
   const router = useRouter()
   const [data, setData] = useState<MemberData | null>(null)
   const [dataError, setDataError] = useState<string | null>(null)
+  /** undefined = not loaded, null = not registered yet */
+  const [membership, setMembership] = useState<MemberDetails | null | undefined>(undefined)
+  const [registrations, setRegistrations] = useState<MyRegistration[]>([])
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({ name: '', phone: '' })
@@ -98,7 +105,14 @@ export default function MemberDashboard() {
 
   const load = useCallback(async (userId: string) => {
     try {
-      setData(await getMemberData(userId))
+      const [activity, mine, merch] = await Promise.all([
+        getMemberData(userId),
+        getMyMembership(userId).catch(() => undefined),
+        getMyRegistrations(userId).catch(() => []),
+      ])
+      setRegistrations(merch)
+      setData(activity)
+      setMembership(mine)
       setDataError(null)
     } catch (err: unknown) {
       setDataError(err instanceof Error ? err.message : 'Could not load your activity.')
@@ -164,8 +178,8 @@ export default function MemberDashboard() {
         <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl" aria-hidden />
         <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-10">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="The Haven home">
-              <HavenWordmark tone="onDark" className="text-2xl" />
+            <Link href="/" className="inline-flex items-center gap-2" aria-label="CBU SDA PCM home">
+              <PcmLogo tone="onDark" />
             </Link>
             <Button variant="light" size="sm" onClick={handleSignOut}>
               <LogOut /> Sign out
@@ -208,6 +222,8 @@ export default function MemberDashboard() {
               : `Some sections couldn't be loaded (${data!.errors.join(', ')}). Please try again later.`}
           </div>
         )}
+
+        {membership !== undefined && <MembershipCard membership={membership} />}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -381,7 +397,16 @@ export default function MemberDashboard() {
               ))}
             </Section>
 
-            <Section title="Orders" icon={ShoppingBag} count={data.orders.length} empty="No merch orders yet." action={{ label: 'Shop', href: '/merch' }}>
+            <Section title="Orders" icon={ShoppingBag} count={data.orders.length + registrations.length} empty="No merch orders yet." action={{ label: 'Shop', href: '/merch' }}>
+              {registrations.map((r) => (
+                <div key={r.id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium">{r.call?.title ?? 'Merch'} · K{(Number(r.unit_price_zmw) * r.quantity).toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{[`${r.quantity}×`, r.size, r.color].filter(Boolean).join(' ')} · {fmtDate(r.created_at)}</p>
+                  </div>
+                  <StatusPill status={r.status} />
+                </div>
+              ))}
               {data.orders.map((o) => (
                 <div key={o.id} className="py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">

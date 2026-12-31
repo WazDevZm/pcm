@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Mail, UserMinus, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { EmptyState, Notice } from '@/components/ui/haven'
+import { EmptyState, Notice } from '@/components/ui/kit'
 import { getBandMembers, removeBandMember, type MemberRow } from '@/lib/data/queues'
 
 /** Real member list for a band dashboard (same query as the app's band admin) */
@@ -47,7 +47,7 @@ export function BandMembers({ bandId, bandName }: { bandId: string; bandName: st
     <div className="rounded-2xl bg-white border border-border p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl text-ink">Members</h2>
+          <h2 className="font-display text-xl text-ink">Members</h2>
           <p className="text-sm text-muted-foreground">People who joined {bandName} on the website or in the app.</p>
         </div>
         {emails && (

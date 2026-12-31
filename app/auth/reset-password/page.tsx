@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AuthLayout } from '@/components/auth/AuthLayout'
-import { Notice, fieldClass, labelClass } from '@/components/ui/haven'
+import { Notice, fieldClass, labelClass } from '@/components/ui/kit'
 import { updatePassword } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 

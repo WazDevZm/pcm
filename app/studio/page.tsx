@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { LayoutDashboard, LogOut, Palette } from 'lucide-react'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { HavenMonogram } from '@/components/brand/HavenLogo'
+import { PcmShield } from '@/components/brand/PcmShield'
 import { Button } from '@/components/ui/button'
 import { Studio } from '@/components/studio/Studio'
 import { FRONTEND_ONLY } from '@/lib/config'
@@ -25,7 +25,7 @@ export default function StudioPage() {
   if (!FRONTEND_ONLY && (loading || !user || !profile || !isPublicity)) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <HavenMonogram className="animate-pulse" />
+        <PcmShield className="h-14 animate-pulse" />
       </div>
     )
   }

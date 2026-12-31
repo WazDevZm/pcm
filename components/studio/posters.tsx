@@ -645,7 +645,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'launch-countdown',
     name: 'Launch countdown',
-    blurb: 'The Haven goes live · 3, 2, 1 days to go',
+    blurb: 'The PCM website goes live · 3, 2, 1 days to go',
     fields: [
       { key: 'days', label: 'Days to go', type: 'text', max: 2, hint: 'Type 3, 2 or 1 — the colours change each day' },
       { key: 'eyebrow', label: 'Small heading', type: 'text', max: 28 },
@@ -661,7 +661,7 @@ export const TEMPLATES: Template[] = [
       days: '3',
       eyebrow: 'The countdown is on',
       eyebrowLast: 'Tomorrow',
-      title: 'The Haven',
+      title: 'CBU PCM',
       tagline: 'Your ministry, all in one place.',
       features: 'Events · Bands · Prayer · Merch',
       date: '',

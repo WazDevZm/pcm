@@ -1,5 +1,5 @@
 {
-  "name": "the-haven-video",
+  "name": "pcm-video",
   "private": true,
   "description": "Tools for scripts/video/build.mjs (kept out of the website so Vercel never installs them)",
   "type": "module",

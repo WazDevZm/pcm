@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { Notice, fieldClass, labelClass } from "@/components/ui/kit"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/AuthProvider"
 import {
@@ -11,21 +12,19 @@ import {
   type DonationType,
 } from "@/lib/data/forms"
 
-const inputClass =
-  "w-full px-4 py-2.5 rounded-lg border border-border text-sm focus:ring-2 focus:ring-navy focus:border-transparent"
 
 function Status({ success, error }: { success?: string; error?: string }) {
   return (
     <>
       {success && (
-        <p role="status" className="rounded-lg bg-green-50 ring-1 ring-green-200 px-4 py-3 text-green-800 text-sm">
+        <Notice tone="success">
           {success}
-        </p>
+        </Notice>
       )}
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 ring-1 ring-red-200 px-4 py-3 text-red-700 text-sm">
+        <Notice tone="error">
           {error}
-        </p>
+        </Notice>
       )}
     </>
   )
@@ -58,10 +57,10 @@ export function VolunteerApplyForm({
       <div className="rounded-xl bg-canvas border border-border p-5 text-sm text-ink/80 space-y-3">
         <p>Please sign in to apply — your application is linked to your member account so leaders can follow up.</p>
         <div className="flex gap-3">
-          <Button asChild className="bg-navy text-white hover:bg-navy/90 rounded-full">
+          <Button asChild>
             <Link href="/login?next=/support">Sign in</Link>
           </Button>
-          <Button type="button" variant="outline" className="rounded-full border-border" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         </div>
@@ -98,7 +97,7 @@ export function VolunteerApplyForm({
     <form onSubmit={handleSubmit} className="rounded-xl bg-canvas border border-border p-5 space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-ink/80" htmlFor={`avail-${role}`}>
+          <label className={labelClass} htmlFor={`avail-${role}`}>
             Availability
           </label>
           <input
@@ -106,12 +105,12 @@ export function VolunteerApplyForm({
             required
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
-            className={inputClass}
+            className={fieldClass}
             placeholder="e.g. Weekday evenings, Saturdays"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5 text-ink/80" htmlFor={`hours-${role}`}>
+          <label className={labelClass} htmlFor={`hours-${role}`}>
             Hours per week
           </label>
           <input
@@ -122,19 +121,19 @@ export function VolunteerApplyForm({
             required
             value={hours}
             onChange={(e) => setHours(e.target.value)}
-            className={inputClass}
+            className={fieldClass}
           />
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1.5 text-ink/80" htmlFor={`skills-${role}`}>
+        <label className={labelClass} htmlFor={`skills-${role}`}>
           Skills (Optional, comma separated)
         </label>
         <input
           id={`skills-${role}`}
           value={skills}
           onChange={(e) => setSkills(e.target.value)}
-          className={inputClass}
+          className={fieldClass}
           placeholder="e.g. Guitar, sound mixing"
         />
       </div>
@@ -143,11 +142,11 @@ export function VolunteerApplyForm({
         <Button
           type="submit"
           disabled={submitting}
-          className="flex-1 bg-navy text-white hover:bg-navy/90 rounded-full"
+          className="flex-1"
         >
           {submitting ? "Sending..." : "Submit Application"}
         </Button>
-        <Button type="button" variant="outline" className="rounded-full border-border" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
       </div>
@@ -214,7 +213,7 @@ export function PledgeForm({
   return (
     <form onSubmit={handleSubmit} className="rounded-xl bg-canvas border border-border p-4 space-y-3 text-left">
       <div>
-        <label className="block text-sm font-medium mb-1.5 text-ink/80" htmlFor={`amt-${purpose}`}>
+        <label className={labelClass} htmlFor={`amt-${purpose}`}>
           Pledge amount (ZMW)
         </label>
         <input
@@ -225,7 +224,7 @@ export function PledgeForm({
           required
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className={inputClass}
+          className={fieldClass}
           placeholder="e.g. 200"
         />
       </div>
@@ -234,7 +233,7 @@ export function PledgeForm({
         value={name}
         disabled={anonymous}
         onChange={(e) => setName(e.target.value)}
-        className={`${inputClass} disabled:bg-muted`}
+        className={`${fieldClass} disabled:bg-muted`}
         placeholder="Your name (optional)"
       />
       <input
@@ -243,7 +242,7 @@ export function PledgeForm({
         value={email}
         disabled={anonymous}
         onChange={(e) => setEmail(e.target.value)}
-        className={`${inputClass} disabled:bg-muted`}
+        className={`${fieldClass} disabled:bg-muted`}
         placeholder="Email so we can follow up (optional)"
       />
       <label className="flex items-center gap-2 text-sm text-ink/80">
@@ -261,11 +260,11 @@ export function PledgeForm({
         <Button
           type="submit"
           disabled={submitting}
-          className="flex-1 bg-navy text-white hover:bg-navy/90 rounded-full"
+          className="flex-1"
         >
           {submitting ? "Sending..." : "Submit Pledge"}
         </Button>
-        <Button type="button" variant="outline" className="rounded-full border-border" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
       </div>

@@ -1,39 +1,47 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft } from 'lucide-react'
-import { HavenMonogram, HavenWordmark } from '@/components/brand/HavenLogo'
-import { PcmEndorsement } from '@/components/brand/PcmShield'
+import { PcmLogo } from '@/components/brand/PcmShield'
+import { cn } from '@/lib/utils'
 
-/** Split auth screen: ministry photo on wide screens, the app's sign-in layout on the right */
-export function AuthLayout({ children, subtitle }: { children: React.ReactNode; subtitle?: string }) {
+/** Sign-in and registration: photo card on wide screens, the form beside it */
+export function AuthLayout({
+  children,
+  title,
+  subtitle,
+  wide,
+}: {
+  children: React.ReactNode
+  title?: string
+  subtitle?: string
+  /** More room for the registration form */
+  wide?: boolean
+}) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-canvas">
-      <aside className="relative hidden lg:flex flex-col justify-end overflow-hidden bg-navy-deep p-12 text-white">
-        <Image src="/Slider/KCM_0549.jpg" alt="" fill priority sizes="50vw" className="object-cover" />
-        <div className="absolute inset-0 photo-overlay" />
-        <div className="relative max-w-md">
-          <p className="eyebrow text-gold">A place to belong</p>
-          <p className="mt-3 font-serif text-4xl leading-tight">
-            One account for the website and <span className="italic font-normal text-gold">The Haven</span> app.
+    <div className={cn('grid min-h-screen bg-canvas', wide ? 'lg:grid-cols-[2fr_3fr]' : 'lg:grid-cols-2')}>
+      <aside className="hidden p-4 lg:block">
+        <div className="sticky top-4">
+          <div className="relative flex h-[calc(100vh-2rem)] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy p-10 text-white">
+          <Image src="/Slider/KCM_0549.jpg" alt="" fill priority sizes="50vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/40 to-transparent" />
+          <p className="relative max-w-md font-display text-4xl font-bold leading-[1.3] tracking-tight">
+            Come as you are. Leave with <span className="hl-gold">family.</span>
           </p>
-          <p className="mt-4 text-white/75">RSVP to events, join a band, send prayer requests and track your orders.</p>
+          </div>
         </div>
       </aside>
 
-      <main className="flex flex-col px-5 sm:px-6 py-6">
-        <Link href="/" className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-navy hover:text-navy-deep">
-          <ArrowLeft className="h-4 w-4" /> Home
-        </Link>
-        <div className="flex-1 flex items-center justify-center py-10">
-          <div className="w-full max-w-sm">
-            <div className="flex flex-col items-center text-center">
-              <HavenMonogram className="h-20 w-20 text-[2.6rem] shadow-lg shadow-navy/25" />
-              <HavenWordmark className="mt-5 text-5xl" />
-              <PcmEndorsement tone="onLight" className="mt-4 flex-col !gap-2 text-center" />
-              {subtitle && <p className="mt-5 text-muted-foreground">{subtitle}</p>}
-            </div>
-            <div className="mt-8">{children}</div>
-          </div>
+      <main className="flex flex-col px-5 py-6 sm:px-8">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo /></Link>
+          <Link href="/" className="inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-navy hover:text-navy-deep">
+            <ArrowLeft className="h-4 w-4" /> Home
+          </Link>
+        </div>
+        <div className={cn('mx-auto flex w-full flex-1 flex-col justify-center py-10', wide ? 'max-w-2xl' : 'max-w-sm')}>
+          {title && <h1 className="rise-in text-4xl text-ink md:text-5xl">{title}</h1>}
+          {subtitle && <p className="mt-3 text-muted-foreground md:text-lg">{subtitle}</p>}
+          <div className="mt-8">{children}</div>
         </div>
       </main>
     </div>

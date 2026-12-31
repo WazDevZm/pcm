@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 import { ministryImage, photo } from '@/data/images';
 
 export type MerchCategory =
@@ -25,8 +27,9 @@ export type MerchProduct = {
   category: MerchCategory
   priceZmw: number
   compareAtPriceZmw?: number
-  image: number
-  images?: number[]
+  /** Bundled photo, or the web address of an uploaded one */
+  image: number | string
+  images?: (number | string)[]
   sizes?: MerchSize[]
   colors?: MerchColor[]
   badge?: string
@@ -46,14 +49,15 @@ export const APPAREL_COLORS: MerchColor[] = [
 /** Store hero — local ministry photography (no external CDN) */
 export const MERCH_HERO_IMAGE = photo('kcm_0799')
 
-export const MERCH_PRODUCTS: MerchProduct[] = [
+/** Built-in catalogue: shown only until the live one has loaded, or when the database can't be reached */
+const BUNDLED_PRODUCTS: MerchProduct[] = [
   {
-    id: 'haven-tee-classic',
-    slug: 'haven-classic-tee',
-    name: 'Haven Classic T-Shirt',
-    description: 'Soft cotton tee with embroidered Haven logo. Everyday campus wear.',
+    id: 'pcm-tee-classic',
+    slug: 'pcm-classic-tee',
+    name: 'PCM Classic T-Shirt',
+    description: 'Soft cotton tee with embroidered PCM logo. Everyday campus wear.',
     longDescription:
-      'Our best-selling ministry tee is made from breathable cotton with a durable Haven logo print. Perfect for Sabbath, Bible study, and casual campus days. Machine washable.',
+      'Our best-selling ministry tee is made from breathable cotton with a durable PCM logo print. Perfect for Sabbath, Bible study, and casual campus days. Machine washable.',
     category: 'apparel',
     priceZmw: 250,
     compareAtPriceZmw: 300,
@@ -66,12 +70,12 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     featured: true,
   },
   {
-    id: 'haven-hoodie',
-    slug: 'haven-hoodie',
-    name: 'Haven Hoodie',
+    id: 'pcm-hoodie',
+    slug: 'pcm-hoodie',
+    name: 'PCM Hoodie',
     description: 'Fleece-lined hoodie with front logo and kangaroo pocket.',
     longDescription:
-      'Stay warm on cool Kitwe evenings with our premium hoodie. Features ribbed cuffs, adjustable drawstring, and bold Haven branding.',
+      'Stay warm on cool Kitwe evenings with our premium hoodie. Features ribbed cuffs, adjustable drawstring, and bold PCM branding.',
     category: 'apparel',
     priceZmw: 450,
     image: ministryImage(3),
@@ -85,9 +89,9 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     featured: true,
   },
   {
-    id: 'haven-polo',
-    slug: 'haven-polo-shirt',
-    name: 'Haven Polo Shirt',
+    id: 'pcm-polo',
+    slug: 'pcm-polo-shirt',
+    name: 'PCM Polo Shirt',
     description: 'Smart polo for outreach events and formal ministry occasions.',
     category: 'apparel',
     priceZmw: 320,
@@ -100,9 +104,9 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     inStock: true,
   },
   {
-    id: 'haven-cap',
-    slug: 'haven-cap',
-    name: 'Haven Embroidered Cap',
+    id: 'pcm-cap',
+    slug: 'pcm-cap',
+    name: 'PCM Embroidered Cap',
     description: 'Adjustable cap with embroidered logo. One size.',
     category: 'apparel',
     priceZmw: 180,
@@ -115,9 +119,9 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     inStock: true,
   },
   {
-    id: 'haven-sweatshirt',
-    slug: 'haven-crew-sweatshirt',
-    name: 'Haven Crew Sweatshirt',
+    id: 'pcm-sweatshirt',
+    slug: 'pcm-crew-sweatshirt',
+    name: 'PCM Crew Sweatshirt',
     description: 'Mid-weight crew neck sweatshirt for cool season ministry.',
     category: 'apparel',
     priceZmw: 380,
@@ -129,7 +133,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'water-bottle',
     slug: 'branded-water-bottle',
     name: 'Insulated Water Bottle',
-    description: '750ml stainless bottle with Haven logo. Keeps drinks cold for hours.',
+    description: '750ml stainless bottle with PCM logo. Keeps drinks cold for hours.',
     category: 'drinkware',
     priceZmw: 145,
     image: ministryImage(0),
@@ -139,8 +143,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   },
   {
     id: 'travel-mug',
-    slug: 'haven-travel-mug',
-    name: 'Haven Travel Mug',
+    slug: 'pcm-travel-mug',
+    name: 'PCM Travel Mug',
     description: 'Ceramic-lined travel mug with spill-resistant lid.',
     category: 'drinkware',
     priceZmw: 165,
@@ -172,7 +176,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'pen-set',
     slug: 'branded-pen-set',
     name: 'Branded Pen Set (3-pack)',
-    description: 'Smooth-writing ballpoints with Haven logo barrel.',
+    description: 'Smooth-writing ballpoints with PCM logo barrel.',
     category: 'stationery',
     priceZmw: 45,
     image: ministryImage(6),
@@ -182,7 +186,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'notebook',
     slug: 'ministry-notebook',
     name: 'Ministry Notebook A5',
-    description: 'Lined 160-page notebook with matte Haven cover.',
+    description: 'Lined 160-page notebook with matte PCM cover.',
     category: 'stationery',
     priceZmw: 85,
     image: ministryImage(7),
@@ -201,7 +205,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   {
     id: 'sticker-pack',
     slug: 'sticker-pack',
-    name: 'Haven Sticker Pack',
+    name: 'PCM Sticker Pack',
     description: '12 vinyl stickers — logos, verses, and campus ministry themes.',
     category: 'gifts',
     priceZmw: 35,
@@ -213,7 +217,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'wristband',
     slug: 'silicone-wristbands',
     name: 'Silicone Wristbands (5-pack)',
-    description: 'Embossed Haven motto wristbands for outreach tables.',
+    description: 'Embossed PCM motto wristbands for outreach tables.',
     category: 'accessories',
     priceZmw: 40,
     image: ministryImage(2),
@@ -221,8 +225,8 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
   },
   {
     id: 'lanyard',
-    slug: 'haven-lanyard',
-    name: 'Haven Lanyard + Card Holder',
+    slug: 'pcm-lanyard',
+    name: 'PCM Lanyard + Card Holder',
     description: 'Breakaway lanyard with clear ID pouch. Event staff essential.',
     category: 'accessories',
     priceZmw: 55,
@@ -233,7 +237,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'pin-badge',
     slug: 'enamel-pin-badge',
     name: 'Enamel Pin Badge',
-    description: 'Collectible enamel pin with Haven crest design.',
+    description: 'Collectible enamel pin with PCM crest design.',
     category: 'gifts',
     priceZmw: 65,
     image: ministryImage(4),
@@ -243,7 +247,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'scarf',
     slug: 'ministry-scarf',
     name: 'Ministry Scarf',
-    description: 'Soft woven scarf with subtle Haven stripe. Limited winter stock.',
+    description: 'Soft woven scarf with subtle PCM stripe. Limited winter stock.',
     category: 'apparel',
     priceZmw: 220,
     compareAtPriceZmw: 280,
@@ -255,7 +259,7 @@ export const MERCH_PRODUCTS: MerchProduct[] = [
     id: 'usb-drive',
     slug: 'branded-usb-drive',
     name: 'Branded USB Drive (32GB)',
-    description: 'Pre-loaded with Haven resources, sermons folder, and event media kit.',
+    description: 'Pre-loaded with PCM resources, sermons folder, and event media kit.',
     category: 'gifts',
     priceZmw: 175,
     image: ministryImage(6),
@@ -280,16 +284,31 @@ export function formatZmw(amount: number): string {
   return `K${Math.round(amount).toLocaleString('en-ZM')}`
 }
 
-export function getProductById(id: string): MerchProduct | undefined {
-  return MERCH_PRODUCTS.find((p) => p.id === id)
+let products = BUNDLED_PRODUCTS
+const listeners = new Set<() => void>()
+
+/** Swap in the live products (see lib/store.ts); every screen using useProducts updates */
+export function setProducts(next: MerchProduct[]) {
+  products = next
+  listeners.forEach((notify) => notify())
 }
 
-export function getProductBySlug(slug: string): MerchProduct | undefined {
-  return MERCH_PRODUCTS.find((p) => p.slug === slug)
+export function useProducts(): MerchProduct[] {
+  return useSyncExternalStore(
+    (notify) => {
+      listeners.add(notify)
+      return () => listeners.delete(notify)
+    },
+    () => products
+  )
 }
 
-export function getRelatedProducts(product: MerchProduct, limit = 4): MerchProduct[] {
-  return MERCH_PRODUCTS.filter(
+export function getProductBySlug(products: MerchProduct[], slug: string): MerchProduct | undefined {
+  return products.find((p) => p.slug === slug)
+}
+
+export function getRelatedProducts(products: MerchProduct[], product: MerchProduct, limit = 4): MerchProduct[] {
+  return products.filter(
     (p) => p.category === product.category && p.id !== product.id && p.inStock
   ).slice(0, limit)
 }
@@ -297,5 +316,5 @@ export function getRelatedProducts(product: MerchProduct, limit = 4): MerchProdu
 export function generateOrderId(): string {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '')
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase()
-  return `HVN-${date}-${rand}`
+  return `PCM-${date}-${rand}`
 }

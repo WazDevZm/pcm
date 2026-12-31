@@ -5,19 +5,19 @@ import Link from 'next/link'
 import { ArrowRight, Banknote, PackageCheck, Search, ShoppingBag, Smartphone, Truck, X } from 'lucide-react'
 import { MinistryPageShell } from '@/components/layout/MinistryPageShell'
 import { MinistryContent } from '@/components/layout/MinistryContent'
+import { MerchCalls } from '@/components/merch/MerchCalls'
 import { MerchProductCard } from '@/components/merch/MerchProductCard'
-import { ProductArt } from '@/components/merch/ProductArt'
-import { EmptyState, IconTile, SectionHeader } from '@/components/ui/haven'
+import { ProductPhoto } from '@/components/merch/ProductPhoto'
+import { EmptyState, IconTile, SectionHeader } from '@/components/ui/kit'
 import {
-  MERCH_PRODUCTS,
   MERCH_CATEGORIES,
   MERCH_HERO_IMAGE,
   formatZmw,
-  productArt,
   FREE_DELIVERY_THRESHOLD_ZMW,
   type MerchCategory,
   type MerchProduct,
 } from '@/lib/merch-data'
+import type { MerchCall } from '@/lib/data/merch-calls'
 import { cn } from '@/lib/utils'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name'
@@ -36,11 +36,10 @@ const STEPS = [
 ]
 
 function FeaturedCard({ product }: { product: MerchProduct }) {
-  const art = productArt(product)
   return (
-    <Link href={`/merch/${product.slug}`} className="group relative block overflow-hidden rounded-3xl">
-      <div className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]">
-        <ProductArt kind={art.kind} color={art.color} rounded={false} />
+    <Link href={`/merch/${product.slug}`} className="group relative block overflow-hidden rounded-[1.75rem]">
+      <div className="relative aspect-[4/3]">
+        <ProductPhoto src={product.image} sizes="(min-width: 640px) 33vw, 100vw" className="transition-transform duration-500 group-hover:scale-[1.03]" />
       </div>
       <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 backdrop-blur">
         <div className="min-w-0">
@@ -55,17 +54,17 @@ function FeaturedCard({ product }: { product: MerchProduct }) {
   )
 }
 
-export function MerchStore() {
+export function MerchStore({ products, calls }: { products: MerchProduct[]; calls: MerchCall[] }) {
   const [category, setCategory] = useState<MerchCategory | 'all'>('all')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<SortOption>('featured')
   const [inStockOnly, setInStockOnly] = useState(false)
 
-  const featured = MERCH_PRODUCTS.filter((p) => p.featured && p.inStock).slice(0, 3)
+  const featured = products.filter((p) => p.featured && p.inStock).slice(0, 3)
   const filtering = category !== 'all' || search.trim() !== '' || inStockOnly
 
   const filtered = useMemo(() => {
-    let list: MerchProduct[] = [...MERCH_PRODUCTS]
+    let list: MerchProduct[] = [...products]
     if (category !== 'all') list = list.filter((p) => p.category === category)
     if (inStockOnly) list = list.filter((p) => p.inStock)
     if (search.trim()) {
@@ -86,7 +85,7 @@ export function MerchStore() {
         list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || Number(b.inStock) - Number(a.inStock))
     }
     return list
-  }, [category, search, sort, inStockOnly])
+  }, [products, category, search, sort, inStockOnly])
 
   const clear = () => {
     setSearch('')
@@ -97,24 +96,24 @@ export function MerchStore() {
   return (
     <MinistryPageShell
       heroImage={MERCH_HERO_IMAGE}
-      eyebrow="PCM official store"
       title="Merch store"
-      subtitle="Wear the message. Apparel, drinkware, stationery and gifts — priced in Kwacha and collected on campus."
+      subtitle="Tees, hoodies, bottles and gifts, run by the Entrepreneurship Committee. Order here and collect on campus."
       heroExtra={
         <div className="mt-7 flex flex-wrap gap-2">
           {PERKS.map(({ icon: Icon, label }) => (
-            <span key={label} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
-              <Icon className="h-4 w-4 text-gold" /> {label}
+            <span key={label} className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-2 text-sm font-medium text-navy">
+              <Icon className="h-4 w-4" /> {label}
             </span>
           ))}
         </div>
       }
     >
       <MinistryContent>
-        <div className="max-w-6xl mx-auto">
+        <div>
+          <MerchCalls calls={calls} />
           {featured.length > 0 && !filtering && (
-            <section className="mb-14">
-              <SectionHeader eyebrow="Best sellers" title="Student favourites" className="!mb-6" />
+            <section>
+              <SectionHeader title="Featured" className="!mb-6" />
               <div className="grid gap-4 sm:grid-cols-3">
                 {featured.map((p) => (
                   <FeaturedCard key={p.id} product={p} />
@@ -124,7 +123,7 @@ export function MerchStore() {
           )}
 
           {/* Toolbar */}
-          <div className="sticky top-[4.5rem] z-30 -mx-5 sm:-mx-6 mb-8 bg-canvas/90 px-5 sm:px-6 py-4 backdrop-blur-lg">
+          <div className="mb-8">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a93a3]" />
@@ -192,13 +191,13 @@ export function MerchStore() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={Search}
-              title="Nothing matches"
-              body="Try another word or category."
-              action={
+              title={products.length ? 'Nothing matches' : 'The store is being stocked'}
+              body={products.length ? 'Try another word or category.' : 'New merch will show up here soon.'}
+              action={products.length > 0 && (
                 <button type="button" onClick={clear} className="text-sm font-semibold text-navy hover:underline">
                   Clear filters
                 </button>
-              }
+              )}
             />
           ) : (
             <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 md:gap-x-6">
@@ -209,13 +208,13 @@ export function MerchStore() {
           )}
 
           <section className="mt-20 rounded-[2rem] bg-white border border-border p-6 md:p-10">
-            <SectionHeader eyebrow="How it works" title="Order online, collect on campus" className="!mb-8" />
+            <SectionHeader title="Order online, collect on campus" className="!mb-8" />
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s, i) => (
                 <div key={s.title}>
                   <div className="flex items-center gap-3">
                     <IconTile icon={s.icon} />
-                    <span className="font-serif text-2xl text-navy-soft">0{i + 1}</span>
+                    <span className="font-display text-2xl text-navy-soft">0{i + 1}</span>
                   </div>
                   <h3 className="mt-4 font-bold text-ink">{s.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>

@@ -219,10 +219,10 @@ export default function ResourcesPage() {
   function SectionHeader({ icon: Icon, title }: { icon: typeof BookOpen; title: string }) {
     return (
       <div className="flex items-center gap-4 mb-10">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-navy/10 shrink-0">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-soft shrink-0">
           <Icon className="w-6 h-6 text-navy" />
         </div>
-        <h2 className="text-3xl md:text-4xl font-bold text-ink">{title}</h2>
+        <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">{title}</h2>
       </div>
     )
   }
@@ -230,26 +230,25 @@ export default function ResourcesPage() {
   return (
     <MinistryPageShell
       heroImage="/Slider/KCM_0822.jpg"
-      eyebrow="Grow deeper"
       title="Resources"
       subtitle="Deepen your faith with our collection of Bible studies, sermons, devotionals, and ministry materials."
     >
       <MinistryContent>
         <div id="resources-content">
-          {!groups && <p className="max-w-4xl mx-auto py-8 text-center text-muted-foreground">Loading resources...</p>}
+          {!groups && <p className="py-8 text-center text-muted-foreground">Loading resources...</p>}
         </div>
 
         {groups && groups.studies.length > 0 && (
-        <section className="max-w-4xl mx-auto py-8">
+        <section>
           <SectionHeader icon={BookOpen} title="Bible Studies" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {groups.studies.map((study) => (
-              <div key={study.key} className="rounded-2xl bg-white border border-border p-6 shadow-sm hover:shadow-md transition-shadow">
-                <h3 className="text-lg font-semibold mb-2 text-ink">{study.title}</h3>
+              <div key={study.key} className="rounded-[1.75rem] border border-border bg-white p-6 shadow-sm">
+                <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{study.title}</h3>
                 <p className="text-muted-foreground text-sm mb-4">{study.description}</p>
                 <MetaList meta={study.meta} />
                 {study.url && (
-                  <Button size="sm" className="w-full bg-navy text-white hover:bg-navy/90 rounded-full" asChild>
+                  <Button size="sm" className="w-full" asChild>
                     <a href={study.url} target="_blank" rel="noopener noreferrer">
                       <Download className="w-4 h-4 mr-1" />
                       Open Study
@@ -263,24 +262,24 @@ export default function ResourcesPage() {
         )}
 
         {groups && groups.sermons.length > 0 && (
-        <section className="max-w-4xl mx-auto py-12 border-t border-border">
+        <section>
           <SectionHeader icon={Headphones} title="Recent Sermons" />
           <div className="space-y-6">
             {groups.sermons.map((sermon) => (
-              <div key={sermon.key} className="rounded-2xl bg-white border border-border p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div key={sermon.key} className="rounded-[1.75rem] border border-border bg-white p-6 shadow-sm">
                 <div className="flex justify-between gap-4 mb-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-ink">{sermon.title}</h3>
+                    <h3 className="text-xl font-bold tracking-tight text-ink">{sermon.title}</h3>
                     <p className="text-muted-foreground text-sm">{sermon.subtitle}</p>
                   </div>
                   {sermon.badge && (
-                    <span className="shrink-0 px-3 py-1 h-fit bg-navy/10 text-navy rounded-full text-xs">
+                    <span className="shrink-0 px-3 py-1 h-fit bg-navy-soft text-navy rounded-full text-xs">
                       {sermon.badge}
                     </span>
                   )}
                 </div>
                 {sermon.url && (
-                  <Button size="sm" className="w-full bg-navy text-white hover:bg-navy/90 rounded-full" asChild>
+                  <Button size="sm" className="w-full" asChild>
                     <a href={sermon.url} target="_blank" rel="noopener noreferrer">
                       <Play className="w-4 h-4 mr-1" />
                       Listen
@@ -294,16 +293,16 @@ export default function ResourcesPage() {
         )}
 
         {groups && groups.devotionals.length > 0 && (
-        <section className="max-w-4xl mx-auto py-12 border-t border-border">
+        <section>
           <SectionHeader icon={FileText} title="Devotionals" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {groups.devotionals.map((devotional) => (
-              <div key={devotional.key} className="rounded-2xl bg-white border border-border p-6 shadow-sm hover:shadow-md transition-shadow">
-                <h3 className="text-lg font-semibold mb-2 text-ink">{devotional.title}</h3>
+              <div key={devotional.key} className="rounded-[1.75rem] border border-border bg-white p-6 shadow-sm">
+                <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{devotional.title}</h3>
                 <p className="text-muted-foreground text-sm mb-4">{devotional.description}</p>
                 <MetaList meta={devotional.meta} />
                 {devotional.url && (
-                  <Button className="w-full bg-navy text-white hover:bg-navy/90 rounded-full" asChild>
+                  <Button className="w-full" asChild>
                     <a href={devotional.url} target="_blank" rel="noopener noreferrer">Access Devotional</a>
                   </Button>
                 )}
@@ -314,16 +313,16 @@ export default function ResourcesPage() {
         )}
 
         {groups && groups.materials.length > 0 && (
-        <section className="max-w-4xl mx-auto py-12 border-t border-border">
+        <section>
           <SectionHeader icon={Video} title="Ministry Materials" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {groups.materials.map((material) => (
-              <div key={material.key} className="rounded-2xl bg-white border border-border p-6 shadow-sm hover:shadow-md transition-shadow">
-                <h3 className="text-lg font-semibold mb-2 text-ink">{material.title}</h3>
+              <div key={material.key} className="rounded-[1.75rem] border border-border bg-white p-6 shadow-sm">
+                <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{material.title}</h3>
                 <p className="text-muted-foreground text-sm mb-4">{material.description}</p>
                 <MetaList meta={material.meta} />
                 {material.url && (
-                  <Button size="sm" className="w-full bg-navy text-white hover:bg-navy/90 rounded-full" asChild>
+                  <Button size="sm" className="w-full" asChild>
                     <a href={material.url} target="_blank" rel="noopener noreferrer">
                       <Download className="w-4 h-4 mr-1" />
                       Download
@@ -336,9 +335,9 @@ export default function ResourcesPage() {
         </section>
         )}
 
-        <section className="max-w-4xl mx-auto py-12 border-t border-border text-center">
-          <div className="rounded-2xl bg-white border border-border p-10 shadow-sm">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-ink">Need More Resources?</h2>
+        <section className="text-center">
+          <div className="rounded-[1.75rem] border border-border bg-white p-10 shadow-sm">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Need More Resources?</h2>
             <p className="text-lg text-muted-foreground">
               Contact our ministry team for additional materials and personalized study guides.
             </p>

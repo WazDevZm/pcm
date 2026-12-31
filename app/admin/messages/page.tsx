@@ -2,7 +2,7 @@
 
 import { Mail, Reply, Trash2 } from 'lucide-react'
 import { AdminPage, LoadingRows, useQueue, when } from '@/components/admin/kit'
-import { Card, EmptyState, Notice } from '@/components/ui/haven'
+import { Card, EmptyState, Notice } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { deleteMessage, getMessages, type MessageRow } from '@/lib/data/queues'
@@ -33,7 +33,7 @@ export default function AdminMessagesPage() {
               <p className="mt-2 text-ink/85 leading-relaxed whitespace-pre-wrap">{m.message}</p>
               <div className="mt-4 flex gap-2">
                 <Button size="sm" asChild>
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Your message to The Haven'))}`}>
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Your message to CBU SDA PCM'))}`}>
                     <Reply /> Reply
                   </a>
                 </Button>

@@ -6,7 +6,7 @@ import { ArrowRight, ExternalLink, UserPlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminPage, LoadingRows } from '@/components/admin/kit'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { Badge, Card, Notice, fieldClass } from '@/components/ui/haven'
+import { Badge, Card, Notice, fieldClass } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { getBands } from '@/lib/bands'
 import type { Band } from '@/lib/supabase'
@@ -92,7 +92,7 @@ export default function AdminBandsPage() {
               <Card key={band.id} className="flex flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-xl text-ink">{band.name}</h2>
+                    <h2 className="font-display text-xl text-ink">{band.name}</h2>
                     <p className="text-sm text-muted-foreground">
                       {members[band.id] ?? 0} members · {band.meeting_time}
                     </p>

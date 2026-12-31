@@ -70,7 +70,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ]
       setManagedBands([...new Set(slugs.filter((s): s is string => Boolean(s)))])
     }
-    loadBands()
+    // Pages decide access as soon as the profile appears, so the bands must be known by then
+    await loadBands()
     // The profile row is created by a database trigger; retry briefly right after sign-up
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data } = await supabase.from('users').select('*').eq('id', userId).maybeSingle()

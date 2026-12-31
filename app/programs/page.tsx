@@ -40,15 +40,14 @@ export default function ProgramsPage() {
   return (
     <MinistryPageShell
       heroImage="/Features/KCM_0729.jpg"
-      eyebrow="Weekly rhythm"
       title="Programs"
       subtitle="Join our ministry programs designed to strengthen your faith and build community with fellow believers."
     >
       <MinistryContent>
-        <div id="programs-content" className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance text-ink">Ministry Programs</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-pretty">
+        <div id="programs-content">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Ministry Programs</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
               Discover opportunities to grow in faith, serve others, and build lasting relationships.
             </p>
           </div>
@@ -57,13 +56,13 @@ export default function ProgramsPage() {
             {programs.map((program, index) => {
               const IconComponent = program.icon
               return (
-                <div key={index} className="rounded-2xl bg-white border border-border shadow-[0_4px_12px_rgba(11,15,18,0.04)] p-8">
+                <div key={index} className="rounded-[1.75rem] border border-border bg-white p-8">
                   <div className="flex items-start gap-4">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-navy/10 flex-shrink-0">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-soft flex-shrink-0">
                       <IconComponent className="w-6 h-6 text-navy" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-2xl font-semibold mb-2 text-ink">{program.title}</h3>
+                      <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{program.title}</h3>
                       <p className="text-muted-foreground leading-relaxed mb-4">{program.description}</p>
                       <div className="space-y-2 text-sm text-muted-foreground">
                         <p><strong>Schedule:</strong> {program.schedule}</p>
@@ -71,7 +70,7 @@ export default function ProgramsPage() {
                       </div>
                     </div>
                   </div>
-                  <Button className="mt-6 bg-navy text-white hover:bg-navy/90 rounded-full px-6">
+                  <Button className="mt-6  px-6">
                     Learn More
                   </Button>
                 </div>

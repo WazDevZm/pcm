@@ -4,7 +4,7 @@ import { ArrowLeft, Calendar, MapPin, Clock, Mail, Phone, Megaphone, Info, Targe
 import { MinistryPageShell } from '@/components/layout/MinistryPageShell'
 import { MinistryContent } from '@/components/layout/MinistryContent'
 import { OptimizedImage } from '@/components/ui/optimized-image'
-import { Badge, Card, EmptyState, IconTile, cardClass } from '@/components/ui/haven'
+import { Badge, Card, EmptyState, IconTile, cardClass } from '@/components/ui/kit'
 import { JoinBandButton } from '@/components/bands/JoinBandButton'
 import { getBandBySlug, getBandAnnouncements, getBandEvents, getBands } from '@/lib/bands'
 import { resolveImage } from '@/lib/site-images'
@@ -13,11 +13,13 @@ import { cn } from '@/lib/utils'
 
 type Props = { params: { slug: string } }
 
+const TBA = 'To be announced'
+
 export async function generateMetadata({ params }: Props) {
   const band = await getBandBySlug(params.slug)
   if (!band) return { title: 'Band Not Found' }
   return {
-    title: `${band.name} | The Haven`,
+    title: `${band.name} | CBU SDA PCM`,
     description: band.description,
   }
 }
@@ -54,22 +56,23 @@ export default async function BandPage({ params }: Props) {
   return (
     <MinistryPageShell
       heroImage={resolveImage(band.hero_image_url, index)}
-      eyebrow={band.focus_area || 'Ministry band'}
       title={band.name}
       subtitle={band.description}
       heroExtra={
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-          <span className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-gold" /> {band.meeting_time}
+        <div className="mt-6 flex flex-wrap gap-2 text-sm font-medium text-navy">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-2">
+            <Clock className="h-4 w-4" /> {band.meeting_time === TBA ? 'Meeting time to be announced' : band.meeting_time}
           </span>
-          <span className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-gold" /> {band.meeting_location}
-          </span>
+          {band.meeting_location !== TBA && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-2">
+              <MapPin className="h-4 w-4" /> {band.meeting_location}
+            </span>
+          )}
         </div>
       }
     >
       <MinistryContent>
-        <div className="max-w-6xl mx-auto">
+        <div>
           <Link href="/bands" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-navy-deep mb-8">
             <ArrowLeft className="h-4 w-4" /> All bands
           </Link>
@@ -127,7 +130,7 @@ export default async function BandPage({ params }: Props) {
                       <Card key={event.id} className="flex gap-4">
                         <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-navy text-white">
                           <span className="eyebrow !text-[10px] text-gold">{format(new Date(event.date), 'MMM')}</span>
-                          <span className="font-serif text-2xl leading-none">{format(new Date(event.date), 'd')}</span>
+                          <span className="font-display text-2xl leading-none">{format(new Date(event.date), 'd')}</span>
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-bold text-ink">{event.title}</h3>
@@ -197,7 +200,7 @@ export default async function BandPage({ params }: Props) {
                         <OptimizedImage src={band.leader_image_url} alt={band.leader_name || 'Band leader'} fill sizes="64px" />
                       </div>
                     ) : (
-                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-serif text-xl text-white">
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-xl text-white">
                         {initials(band.leader_name)}
                       </span>
                     )}

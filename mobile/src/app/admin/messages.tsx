@@ -52,7 +52,7 @@ function Messages() {
                 icon="arrow-undo-outline"
                 small
                 onPress={() =>
-                  Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || 'Your message to The Haven'}`)}`)
+                  Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || 'Your message to CBU SDA PCM'}`)}`)
                 }
               />
               {isAdmin ? (

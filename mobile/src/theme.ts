@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-/** The Haven palette — navy, near-black, off-white, with a gold accent for light & emphasis */
+/** CBU SDA PCM palette — navy, near-black, off-white, with a gold accent for light & emphasis */
 export const colors = {
   navy: '#0f2d6e',
   navyDeep: '#0a1f4d',

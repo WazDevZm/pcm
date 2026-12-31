@@ -26,7 +26,7 @@ function Bands() {
         <EmptyState
           icon="musical-notes-outline"
           title="No bands in the database"
-          body="Run supabase/seed-bands.sql to add the Haven bands, then pull to refresh."
+          body="Run supabase/seed-bands.sql to add the PCM bands, then pull to refresh."
         />
       ) : data ? (
         <>

@@ -118,17 +118,16 @@ export default function SupportPage() {
   return (
     <MinistryPageShell
       heroImage="/Features/KCM_0741.jpg"
-      eyebrow="Get involved"
       title="Serve, give & belong"
       subtitle="Join us in spreading God's love on campus through volunteering, financial support, and active participation in our mission."
     >
       <MinistryContent>
       {/* How to Get Involved */}
-      <section id="support-content" className="py-12">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-ink">How to Get Involved</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+      <section id="support-content">
+        <div>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">How to Get Involved</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
               Whether you're a student, alumni, or community member, there's a place for you in our ministry.
             </p>
           </div>
@@ -136,10 +135,10 @@ export default function SupportPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {getInvolvedSteps.map((item, index) => (
               <div key={index} className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-navy/10 text-navy mb-6 text-2xl font-bold">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-navy-soft text-navy mb-6 text-2xl font-bold">
                   {item.step}
                 </div>
-                <h3 className="text-xl font-semibold mb-4 text-ink">{item.title}</h3>
+                <h3 className="text-xl font-bold tracking-tight mb-4 text-ink">{item.title}</h3>
                 <p className="text-muted-foreground leading-relaxed">{item.description}</p>
               </div>
             ))}
@@ -148,11 +147,11 @@ export default function SupportPage() {
       </section>
 
       {/* Volunteer Opportunities */}
-      <section className="py-12 border-t border-border">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-ink">Volunteer Opportunities</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+      <section>
+        <div>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Volunteer Opportunities</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
               Use your gifts and talents to serve God and make a lasting impact on campus.
             </p>
           </div>
@@ -161,13 +160,13 @@ export default function SupportPage() {
             {volunteerOpportunities.map((opportunity, index) => {
               const IconComponent = opportunity.icon
               return (
-                <div key={index} className="rounded-2xl bg-white border border-border p-8 shadow-sm hover:shadow-md transition-shadow">
+                <div key={index} className="rounded-[1.75rem] border border-border bg-white p-8 shadow-sm">
                   <div className="flex items-start gap-4 mb-6">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-navy/10 flex-shrink-0">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-soft flex-shrink-0">
                       <IconComponent className="w-6 h-6 text-navy" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-2xl font-semibold mb-2 text-ink">{opportunity.title}</h3>
+                      <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{opportunity.title}</h3>
                       <p className="text-muted-foreground leading-relaxed">{opportunity.description}</p>
                     </div>
                   </div>
@@ -197,7 +196,7 @@ export default function SupportPage() {
                     <Button
                       type="button"
                       onClick={() => setVolunteerRole(opportunity.title)}
-                      className="w-full bg-navy text-white hover:bg-navy/90 rounded-full"
+                      className="w-full"
                     >
                       Apply to Volunteer
                     </Button>
@@ -210,23 +209,23 @@ export default function SupportPage() {
       </section>
 
       {/* Financial Support */}
-      <section className="py-12 border-t border-border">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-ink">Financial Support</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+      <section>
+        <div>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Financial Support</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
               Your financial partnership helps us reach more students and expand our ministry impact.
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {contributionOptions.map((option, index) => (
-              <div key={index} className="rounded-2xl bg-white border border-border p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div key={index} className="rounded-[1.75rem] border border-border bg-white p-6 shadow-sm">
                 <div className="text-center mb-6">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-navy/10 mb-4">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-soft mb-4">
                     <DollarSign className="w-6 h-6 text-navy" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-2 text-ink">{option.title}</h3>
+                  <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{option.title}</h3>
                   <div className="text-2xl font-bold text-navy mb-3">{option.amount}</div>
                   <p className="text-muted-foreground text-sm leading-relaxed">{option.description}</p>
                 </div>
@@ -250,7 +249,7 @@ export default function SupportPage() {
                   <Button
                     type="button"
                     onClick={() => setPledgeFor(option.title)}
-                    className="w-full bg-navy text-white hover:bg-navy/90 rounded-full"
+                    className="w-full"
                   >
                     Pledge Support
                   </Button>
@@ -262,13 +261,13 @@ export default function SupportPage() {
       </section>
 
       {/* Prayer Support */}
-      <section className="py-12 border-t border-border">
-        <div className="max-w-4xl mx-auto">
+      <section>
+        <div>
           <div className="rounded-3xl bg-gradient-to-br from-navy to-navy p-12 text-center text-white shadow-xl">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/15 mb-6">
               <Heart className="w-8 h-8 text-white" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Prayer Support</h2>
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Prayer Support</h2>
             <p className="text-lg text-white/85 mb-8 leading-relaxed">
               Prayer is the foundation of our ministry. Join our prayer team and intercede for students, 
               ministry activities, and the spread of the gospel on campus.
@@ -296,18 +295,18 @@ export default function SupportPage() {
       </section>
 
       {/* Contact Section */}
-      <section className="py-12 border-t border-border">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="rounded-3xl bg-white border border-border p-12 shadow-sm">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-ink">Ready to Get Involved?</h2>
+      <section>
+        <div className="text-center">
+          <div className="rounded-[1.75rem] border border-border bg-white p-12 shadow-sm">
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Ready to Get Involved?</h2>
             <p className="text-lg text-muted-foreground mb-8">
               Contact our ministry team to learn more about volunteer opportunities and how you can support our mission.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-navy text-white hover:bg-navy/90 rounded-full px-8 font-semibold" asChild>
+              <Button size="lg" className="px-8 font-semibold" asChild>
                 <a href={`mailto:${BRAND.email}?subject=${encodeURIComponent("Getting involved")}`}>Contact Ministry Team</a>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full px-8 border-border" asChild>
+              <Button size="lg" variant="outline" asChild>
                 <a href={`mailto:${BRAND.email}?subject=${encodeURIComponent("Meeting request")}`}>Schedule Meeting</a>
               </Button>
             </div>

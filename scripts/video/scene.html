@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: FB; src: url(../../app/fonts/Fraunces_700Bold.ttf); }
+  @font-face { font-family: FI; src: url(../../app/fonts/Fraunces_400Regular_Italic.ttf); }
+  :root { --navy: #0f2d6e; --deep: #0a1f4d; --gold: #d9a441; --ink: #0b0f12; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--deep); }
+  body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .photo { position: absolute; inset: -4%; background-size: cover; background-position: center; }
+  .wash { position: absolute; inset: 0; }
+  .serif { font-family: FB; letter-spacing: -0.02em; }
+  .italic { font-family: FI; }
+  .eyebrow { font-weight: 800; font-size: 22px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .card { position: absolute; width: 380px; height: 520px; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+  .card .img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .card .label { position: absolute; left: 28px; right: 28px; bottom: 28px; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 18px 30px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.22); font-weight: 700; font-size: 30px; white-space: nowrap; margin-right: 18px; }
+  .chip i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .feature { display: flex; align-items: center; gap: 24px; font-size: 38px; font-weight: 700; margin: 26px 0; }
+  .feature .ic { width: 76px; height: 76px; border-radius: 22px; background: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; }
+  .phone { position: absolute; width: 380px; height: 780px; border-radius: 60px; background: #0b0f12; padding: 14px; box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 2px rgba(255,255,255,0.1); }
+  .phone .screen { width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: var(--deep); }
+  .phone .screen div { width: 100%; height: 160%; background-size: 100% auto; background-repeat: no-repeat; }
+  .dot { position: absolute; border-radius: 50%; background: var(--gold); }
+</style>
+</head>
+<body>
+  <!-- ambient gold dust (all scenes) -->
+  <div id="dust" class="layer" style="opacity:1"></div>
+
+  <!-- 1. campus -->
+  <div id="s-campus" class="layer">
+    <div class="photo" id="campus-photo" style="background-image:url(../../public/Slider/KCM_0822.jpg); filter: grayscale(0.85) brightness(0.7)"></div>
+    <div class="wash" style="background:linear-gradient(180deg, rgba(10,31,77,0.55), rgba(10,31,77,0.92))"></div>
+    <div class="center">
+      <p class="eyebrow" id="campus-eyebrow">Copperbelt University · Kitwe</p>
+      <h1 class="italic" id="campus-line" style="font-size:96px;line-height:1.1;margin-top:30px;max-width:1300px">Just another face in the crowd?</h1>
+    </div>
+  </div>
+
+  <!-- 2. belong -->
+  <div id="s-belong" class="layer">
+    <div class="photo" id="belong-photo" style="background-image:url(../../public/Slider/KCM_0549.jpg)"></div>
+    <div class="wash" style="background:linear-gradient(90deg, rgba(10,31,77,0.92) 0%, rgba(10,31,77,0.6) 45%, rgba(10,31,77,0.1) 100%)"></div>
+    <div style="position:absolute;left:150px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:980px">
+      <p class="eyebrow" id="belong-eyebrow">There's a place</p>
+      <h1 class="serif" id="belong-title" style="font-size:132px;line-height:1.0;margin-top:28px">where you<br/><span class="italic" style="color:var(--gold)">belong.</span></h1>
+      <div id="belong-rule" style="height:6px;background:var(--gold);border-radius:6px;margin-top:44px;width:0"></div>
+    </div>
+  </div>
+
+  <!-- 3. wordmark -->
+  <div id="s-logo" class="layer" style="background:radial-gradient(1100px 700px at 50% 55%, #183c86 0%, var(--deep) 70%)">
+    <div class="center">
+      <div style="position:relative;display:flex;align-items:baseline;justify-content:center">
+        <img id="logo-the" src="../../public/pcm-shield.png" style="height:230px;margin-right:44px;align-self:center" />
+        <span class="serif" id="logo-name" style="font-size:150px;white-space:pre;line-height:1;display:inline-flex"></span>
+        <span id="logo-dot" class="dot" style="width:58px;height:58px;position:relative;margin-left:8px;box-shadow:0 0 60px 20px rgba(217,164,65,0.45)"></span>
+      </div>
+      <p class="eyebrow" id="logo-tag" style="margin-top:56px">A place to belong</p>
+    </div>
+  </div>
+
+  <!-- 4. pillars -->
+  <div id="s-pillars" class="layer" style="background:linear-gradient(160deg, var(--navy), var(--deep))">
+    <p class="eyebrow" id="pillars-eyebrow" style="position:absolute;top:110px;left:0;right:0;text-align:center">A home on campus</p>
+    <div id="pillar-0" class="card" style="left:150px;top:250px"><div class="img" style="background-image:url(../../public/Slider/KCM_0669.jpg)"></div><div class="wash" style="background:linear-gradient(180deg,transparent 40%,rgba(10,31,77,0.95))"></div><div class="label"><p class="eyebrow" style="font-size:18px">01</p><h2 class="serif" style="font-size:58px">Worship</h2></div></div>
+    <div id="pillar-1" class="card" style="left:570px;top:250px"><div class="img" style="background-image:url(../../public/Features/KCM_0729.jpg)"></div><div class="wash" style="background:linear-gradient(180deg,transparent 40%,rgba(10,31,77,0.95))"></div><div class="label"><p class="eyebrow" style="font-size:18px">02</p><h2 class="serif" style="font-size:58px">Bible study</h2></div></div>
+    <div id="pillar-2" class="card" style="left:990px;top:250px"><div class="img" style="background-image:url(../../public/Slider/KCM_0799.jpg)"></div><div class="wash" style="background:linear-gradient(180deg,transparent 40%,rgba(10,31,77,0.95))"></div><div class="label"><p class="eyebrow" style="font-size:18px">03</p><h2 class="serif" style="font-size:58px">Friendship</h2></div></div>
+    <div id="pillar-3" class="card" style="left:1410px;top:250px"><div class="img" style="background-image:url(../../public/Features/KCM_0741.jpg)"></div><div class="wash" style="background:linear-gradient(180deg,transparent 40%,rgba(10,31,77,0.95))"></div><div class="label"><p class="eyebrow" style="font-size:18px">04</p><h2 class="serif" style="font-size:58px">Service</h2></div></div>
+  </div>
+
+  <!-- 5. bands -->
+  <div id="s-bands" class="layer" style="background:radial-gradient(1000px 600px at 50% 40%, #173a82, var(--deep) 75%)">
+    <div class="center" style="justify-content:flex-start;padding-top:170px">
+      <p class="eyebrow" id="bands-eyebrow">Find your place</p>
+      <h1 class="serif" style="font-size:150px;line-height:1;margin-top:26px"><span id="bands-count" style="color:var(--gold)">0</span> bands &amp; committees</h1>
+    </div>
+    <div id="band-row-0" style="position:absolute;top:620px;left:0;white-space:nowrap"></div>
+    <div id="band-row-1" style="position:absolute;top:760px;left:0;white-space:nowrap"></div>
+  </div>
+
+  <!-- 6. features -->
+  <div id="s-features" class="layer" style="background:linear-gradient(160deg, var(--deep), #08163a)">
+    <div style="position:absolute;left:170px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
+      <p class="eyebrow" id="feat-eyebrow">Everything in one place</p>
+      <div id="feat-0" class="feature"><span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>Events &amp; RSVP</div>
+      <div id="feat-1" class="feature"><span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></span>Prayer requests</div>
+      <div id="feat-2" class="feature"><span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Confidential counseling</div>
+      <div id="feat-3" class="feature"><span class="ic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z M3 6h18 M16 10a4 4 0 0 1-8 0"/></svg></span>Ministry merch</div>
+    </div>
+    <div id="feat-phone" class="phone" style="left:1250px;top:150px"><div class="screen"><div id="feat-screen" style="background-image:url(../../public/studio/launch-phone.jpg)"></div></div></div>
+  </div>
+
+  <!-- 7. one account -->
+  <div id="s-one" class="layer" style="background:radial-gradient(1200px 700px at 50% 100%, #1c4596, var(--deep) 70%)">
+    <div class="center" style="justify-content:flex-start;padding-top:110px">
+      <p class="eyebrow" id="one-eyebrow">One account</p>
+      <h1 class="serif" id="one-title" style="font-size:96px;line-height:1.05;margin-top:22px">Website <span class="italic" style="color:var(--gold)">&amp;</span> app</h1>
+    </div>
+    <div id="one-laptop" style="position:absolute;left:330px;top:410px;width:1040px">
+      <div style="border-radius:22px 22px 0 0;background:#0b0f12;padding:16px 16px 0"><div style="height:560px;border-radius:8px 8px 0 0;background:url(assets/site-desktop.jpg) top/100% auto no-repeat"></div></div>
+      <div style="height:26px;margin:0 -60px;border-radius:0 0 22px 22px;background:linear-gradient(#cfd5de,#9aa3b1)"></div>
+    </div>
+    <div id="one-phone" class="phone" style="left:1330px;top:380px;width:300px;height:620px;border-radius:48px;padding:11px"><div class="screen" style="border-radius:38px"><div style="background-image:url(../../public/studio/launch-phone.jpg)"></div></div></div>
+    <div id="one-account" style="position:absolute;left:0;right:0;top:960px;display:flex;justify-content:center">
+      <div style="display:flex;align-items:center;gap:18px;background:#fff;color:#0b0f12;border-radius:999px;padding:20px 40px;font-weight:700;font-size:30px;box-shadow:0 20px 50px rgba(0,0,0,0.35)">
+        One account for both
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. outro -->
+  <div id="s-outro" class="layer" style="background:radial-gradient(1100px 700px at 50% 45%, #183c86 0%, var(--deep) 70%)">
+    <div class="center">
+      <div id="outro-mark" style="display:flex;align-items:baseline">
+        <span class="serif" style="font-size:150px;line-height:1">CBU SDA PCM<span style="color:var(--gold)">.</span></span>
+      </div>
+      <p class="eyebrow" id="outro-tag" style="margin-top:34px">Find your place</p>
+      <div id="outro-pcm" style="display:flex;align-items:center;gap:26px;margin-top:80px">
+        <img src="../../public/pcm-shield.png" style="height:120px" />
+        <div style="text-align:left;font-weight:800;font-size:26px;line-height:1.35;letter-spacing:0.14em;text-transform:uppercase">The Copperbelt University<br/><span style="color:rgba(255,255,255,0.75)">SDA Public Campus Ministries</span></div>
+      </div>
+      <div id="outro-url" style="margin-top:64px;padding:20px 44px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:800;font-size:34px">pcm-pi.vercel.app</div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3)
+  const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+  /** progress of an animation that starts at `s` seconds and lasts `d` */
+  const p = (t, s, d) => ease((t - s) / d)
+  const show = (el, k, dy = 40, dx = 0, scale = 0) => {
+    el.style.opacity = k
+    el.style.transform = `translate(${(1 - k) * dx}px, ${(1 - k) * dy}px) scale(${1 - (1 - k) * scale})`
+  }
+
+  // Build dynamic content once
+  const NAME = 'CBU SDA PCM'
+  $('logo-name').innerHTML = [...NAME].map((c, i) => `<span id="hl-${i}" style="display:inline-block">${c}</span>`).join('')
+  const BANDS = ['Bible Study Band', 'Welfare Band', 'Witnessing Band', 'Health Band', 'Stu-MM', 'Creativity & Arts Band', 'Education Committee', 'Catering Committee', 'Publicity Committee']
+  const chips = (list) => list.map((b) => `<span class="chip"><i></i>${b.replace('&', '&amp;')}</span>`).join('')
+  $('band-row-0').innerHTML = chips([...BANDS, ...BANDS])
+  $('band-row-1').innerHTML = chips([...BANDS.slice(4), ...BANDS, ...BANDS.slice(0, 4)])
+  // Gold dust: deterministic particles
+  const DUST = Array.from({ length: 46 }, (_, i) => ({ x: (i * 397) % 1920, y: (i * 233) % 1080, r: 2 + (i % 4), sp: 6 + (i % 7) * 3, ph: i * 1.7 }))
+  $('dust').innerHTML = DUST.map((d, i) => `<span id="dust-${i}" class="dot" style="width:${d.r * 2}px;height:${d.r * 2}px;opacity:0.35"></span>`).join('')
+  $('dust').style.zIndex = 50
+  $('dust').style.pointerEvents = 'none'
+
+  /** Scene windows come from the build script: { id: [start, end] } (seconds) */
+  window.renderAt = function (t, S) {
+    const scene = (id, fade = 0.6) => {
+      const [s, e] = S[id]
+      const k = Math.min(clamp((t - s + fade) / fade), clamp((e + fade - t) / fade))
+      $('s-' + id).style.opacity = k
+      return t - s // local time
+    }
+
+    // dust drifts upward slowly
+    DUST.forEach((d, i) => {
+      const y = (d.y - t * d.sp + 2000) % 1080
+      const x = d.x + Math.sin(t * 0.4 + d.ph) * 18
+      const el = $('dust-' + i)
+      el.style.transform = `translate(${x}px, ${y}px)`
+      el.style.opacity = 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.8 + d.ph))
+    })
+
+    let l
+    // 1 campus
+    l = scene('campus')
+    $('campus-photo').style.transform = `scale(${1 + 0.06 * clamp(l / 8)})`
+    show($('campus-eyebrow'), p(l, 0.2, 0.9))
+    show($('campus-line'), p(l, 0.9, 1.2), 50)
+
+    // 2 belong: colour returns
+    l = scene('belong')
+    const warm = p(l, 0, 2.2)
+    $('belong-photo').style.filter = `grayscale(${0.85 * (1 - warm)}) brightness(${0.7 + 0.3 * warm})`
+    $('belong-photo').style.transform = `scale(${1.08 - 0.06 * clamp(l / 6)})`
+    show($('belong-eyebrow'), p(l, 0.2, 0.8), 30)
+    show($('belong-title'), p(l, 0.5, 1.1), 60)
+    $('belong-rule').style.width = 360 * p(l, 1.3, 1.0) + 'px'
+
+    // 3 wordmark: the light appears, letters rise, the light settles as the full stop
+    l = scene('logo')
+    const dotK = p(l, 0.1, 0.8)
+    $('logo-dot').style.opacity = dotK
+    $('logo-dot').style.transform = `scale(${0.2 + 0.8 * dotK})`
+    show($('logo-the'), p(l, 0.7, 0.8), 0, -60)
+    ;[...NAME].forEach((_, i) => show($('hl-' + i), p(l, 0.9 + i * 0.05, 0.7), 80))
+    show($('logo-tag'), p(l, 1.8, 0.8), 20)
+
+    // 4 pillars
+    l = scene('pillars')
+    const span = S.pillars[1] - S.pillars[0]
+    show($('pillars-eyebrow'), p(l, 0.1, 0.8), 20)
+    for (let i = 0; i < 4; i++) {
+      const k = p(l, 0.3 + i * (span * 0.18), 0.9)
+      const el = $('pillar-' + i)
+      el.style.opacity = k
+      el.style.transform = `translateY(${(1 - k) * 120}px) rotate(${(1 - k) * (i % 2 ? 3 : -3)}deg)`
+      el.querySelector('.img').style.transform = `scale(${1.12 - 0.08 * clamp(l / span)})`
+    }
+
+    // 5 bands
+    l = scene('bands')
+    show($('bands-eyebrow'), p(l, 0.1, 0.8), 20)
+    $('bands-count').textContent = Math.round(9 * easeInOut(clamp((l - 0.3) / 1.6)))
+    $('band-row-0').style.transform = `translateX(${-200 - l * 90}px)`
+    $('band-row-1').style.transform = `translateX(${-1600 + l * 90}px)`
+    $('band-row-0').style.opacity = $('band-row-1').style.opacity = p(l, 0.4, 0.8)
+
+    // 6 features
+    l = scene('features')
+    const fspan = S.features[1] - S.features[0]
+    show($('feat-eyebrow'), p(l, 0.1, 0.8), 20)
+    for (let i = 0; i < 4; i++) show($('feat-' + i), p(l, 0.5 + i * (fspan * 0.17), 0.7), 0, -50)
+    const ph = p(l, 0.2, 1.2)
+    $('feat-phone').style.transform = `translateY(${(1 - ph) * 500}px) rotate(${-6 + 2 * ph}deg)`
+    $('feat-phone').style.opacity = ph
+    $('feat-screen').style.transform = `translateY(${-38 * easeInOut(clamp((l - 1.5) / (fspan - 1.5)))}%)`
+
+    // 7 one account
+    l = scene('one')
+    show($('one-eyebrow'), p(l, 0.1, 0.8), 20)
+    show($('one-title'), p(l, 0.3, 0.9), 40)
+    show($('one-laptop'), p(l, 0.5, 1.1), 120)
+    const op = p(l, 0.9, 1.1)
+    $('one-phone').style.opacity = op
+    $('one-phone').style.transform = `translate(${(1 - op) * 200}px, 0) rotate(${6 - 6 * op}deg)`
+    show($('one-account'), p(l, 1.8, 0.8), 40, 0, 0.1)
+
+    // 8 outro
+    l = scene('outro', 0.8)
+    show($('outro-mark'), p(l, 0.2, 1.0), 40, 0, 0.06)
+    show($('outro-tag'), p(l, 0.9, 0.8), 20)
+    show($('outro-pcm'), p(l, 1.4, 0.9), 30)
+    show($('outro-url'), p(l, 2.2, 0.8), 30, 0, 0.1)
+  }
+</script>
+</body>
+</html>

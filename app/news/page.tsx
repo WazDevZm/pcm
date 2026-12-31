@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { MinistryPageShell } from "@/components/layout/MinistryPageShell"
 import { MinistryContent } from "@/components/layout/MinistryContent"
 import { ministryImage } from "@/lib/site-images"
-import { Badge, EmptyState, cardClass } from "@/components/ui/haven"
+import { Badge, EmptyState, cardClass } from "@/components/ui/kit"
 import { cn } from "@/lib/utils"
 import type { Post } from "@/lib/supabase"
 import { formatDate, getPosts, isLocalImage } from "@/lib/data/content"
@@ -130,7 +130,7 @@ function toArticle(post: Post, index: number): Article {
     excerpt: post.excerpt,
     content: post.content,
     date: formatDate(post.published_at ?? post.created_at),
-    author: post.author?.name ?? "The Haven",
+    author: post.author?.name ?? "CBU SDA PCM",
     category: CATEGORY_LABELS[post.category] ?? post.category,
     type: post.category,
     image: post.image_url || ministryImage(index),
@@ -157,12 +157,11 @@ export default function NewsPage() {
   return (
     <MinistryPageShell
       heroImage="/Slider/KCM_0822.jpg"
-      eyebrow="Stories"
       title="News & testimonies"
       subtitle="Read inspiring testimonies, ministry updates, and stories of God&apos;s transformative work in our campus community."
     >
       <MinistryContent>
-        <div id="news-content" className="max-w-6xl mx-auto">
+        <div id="news-content">
           <div className="-mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-1 mb-8" role="tablist" aria-label="Filter posts">
             {FILTERS.map((f) => (
               <button
@@ -220,7 +219,7 @@ export default function NewsPage() {
                       <span className="flex items-center gap-1.5 text-muted-foreground font-medium"><User className="h-3.5 w-3.5" />{article.author}</span>
                     </p>
 
-                    <h3 className={cn("mt-3 font-serif text-ink leading-tight", featured ? "text-3xl md:text-4xl" : "text-2xl")}>{article.title}</h3>
+                    <h3 className={cn("mt-3 text-ink leading-tight font-bold tracking-tight", featured ? "text-3xl md:text-4xl" : "text-2xl")}>{article.title}</h3>
                     <p className="mt-3 text-muted-foreground leading-relaxed">{article.excerpt}</p>
 
                     {article.content && open && (

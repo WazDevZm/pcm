@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Status report PDF for The Haven, prepared by the Publicity Committee.
+ * Status report PDF for CBU SDA PCM, prepared by the Publicity Committee.
  *
  *   node scripts/report/build.mjs
  *
  * Writes two files to reports/ (git-ignored):
- *   The-Haven-Status-Report-CONFIDENTIAL.pdf   includes the dashboard logins
- *   The-Haven-Status-Report.pdf                the same report without passwords, safe to share
+ *   The-PCM-Status-Report-CONFIDENTIAL.pdf   includes the dashboard logins
+ *   The-PCM-Status-Report.pdf                the same report without passwords, safe to share
  *
  * Screenshots are read from reports/assets/*.png when present.
  */
@@ -117,7 +117,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   </div>
   <div class="body">
     <p class="eyebrow" style="color:${GOLD}">Status report${withLogins ? ' · Confidential' : ''}</p>
-    <h1>The Haven website, app<br/>&amp; dashboards <span class="gold">— ready for testing</span></h1>
+    <h1>CBU SDA PCM website, app<br/>&amp; dashboards <span class="gold">— ready for testing</span></h1>
     <p style="margin-top:7mm;font-size:12pt;opacity:.85;max-width:150mm">What is live, how each dashboard and the Studio work, ${withLogins ? 'the logins for every dashboard, ' : ''}what is working, what is not yet, and the next steps.</p>
   </div>
   <div class="meta">
@@ -131,7 +131,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
 <section class="page">
   <p class="eyebrow">At a glance</p>
   <h2>Summary</h2>
-  <p>The Haven's website has been redesigned to match the mobile app, rebuilt with working dashboards for every leadership role, and deployed to <b>${SITE}</b>. A new <b>Studio</b> lets the Publicity Committee make on-brand posters without design skills. The website and app share one Supabase database, so one account works in both.</p>
+  <p>CBU SDA PCM's website has been redesigned to match the mobile app, rebuilt with working dashboards for every leadership role, and deployed to <b>${SITE}</b>. A new <b>Studio</b> lets the Publicity Committee make on-brand posters without design skills. The website and app share one Supabase database, so one account works in both.</p>
   <div class="grid3" style="margin:6mm 0">
     <div class="tile"><div class="n">11</div><p class="muted" style="margin:1mm 0 0">dashboard logins prepared</p></div>
     <div class="tile"><div class="n">6</div><p class="muted" style="margin:1mm 0 0">Studio poster templates</p></div>
@@ -146,32 +146,32 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
     <tr><td>Admin, leadership, Publicity and band dashboards</td><td>${status('ok', 'Live · tested')}</td><td>Each role opened its dashboard; blocked pages correctly turned away</td></tr>
     <tr><td>Studio (poster templates)</td><td>${status('ok', 'Live')}</td><td>PNG export checked in portrait, square and story sizes</td></tr>
     <tr><td>Merch store</td><td>${status('ok', 'Redesigned')}</td><td>Clean product illustrations, filters, cart above the menu</td></tr>
-    <tr><td>Google sign-in for members</td><td>${status('warn', 'Confirm')}</td><td>Switched on, and the live site is now an allowed address; a member should confirm the full round trip</td></tr>
+    <tr><td>Email sign-in for members</td><td>${status('warn', 'Confirm')}</td><td>Members register with email and password; a member should confirm the full round trip</td></tr>
     <tr><td>Branded welcome and password emails</td><td>${status('warn', 'Ready')}</td><td>Paste into Supabase email templates (page 11)</td></tr>
     <tr><td>Mobile app</td><td>${status('info', 'Updated')}</td><td>Code ready; needs a new test build for the new icon and sign-in</td></tr>
     <tr><td>Supabase on the ministry Wi-Fi</td><td>${status('bad', 'Blocked')}</td><td>Router DNS fails for supabase.co (page 10)</td></tr>
   </table>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Website -->
 <section class="page">
   <p class="eyebrow">What's live</p>
   <h2>The website</h2>
-  <p>Every page now uses the app's design: Haven Navy, Lamp Gold, Fraunces headlines and the new text-only logo, with <b>CBU SDA PCM</b> and the ministry's full name throughout. Photos were reduced from 86 MB to 8 MB so pages load quickly.</p>
+  <p>Every page now uses the app's design: PCM Navy, Lamp Gold, Fraunces headlines and the PCM shield, with <b>CBU SDA PCM</b> and the ministry's full name throughout. Photos were reduced from 86 MB to 8 MB so pages load quickly.</p>
   ${shot('home-desktop.png', 'Landing page — hero, quick links and the new navigation')}
   <div class="grid2" style="margin-top:5mm">
     ${shot('home-sections.png', 'Live events and latest news (managed by the Publicity Committee)')}
     ${shot('bands.png', 'Bands — each band has its own page and dashboard')}
   </div>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <section class="page">
   <p class="eyebrow">What's live</p>
   <h2>Sign-in, events and phones</h2>
   <div class="grid2">
-    ${shot('signin.png', 'Sign in — members use Google; leaders use their issued credentials')}
+    ${shot('signin.png', 'Sign in — members use the email they registered with; leaders use their issued credentials')}
     ${shot('events.png', 'Events with RSVP (shared with the app)')}
   </div>
   <div class="grid3" style="margin-top:5mm;grid-template-columns:1fr 1fr 1.2fr;align-items:start">
@@ -179,12 +179,12 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
     ${shot('menu-mobile.png', 'Phone — menu, laid out like the app', 'phone')}
     <div class="card">
       <h4>How people sign in</h4>
-      <p><b>Members</b> tap <i>Continue with Google</i>. Their account is created automatically the first time, on the website or in the app.</p>
-      <p><b>Leaders, the PCM executive and committee heads</b> open <i>Leadership sign-in</i> and use the email and password issued to them.</p>
+      <p><b>Members</b> register on the website with their email and a password, confirm the email, then sign in on the website or in the app.</p>
+      <p><b>Leaders, the PCM executive and committee heads</b> sign in on the same page with the email and password issued to them.</p>
       <p class="muted" style="margin:0">New accounts always start as members. Only an admin can give leadership access.</p>
     </div>
   </div>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Dashboards -->
@@ -204,7 +204,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   <p>Welfare Band, Witnessing Band, Stu-MM, Creativity &amp; Arts Band, Education Committee and Catering Committee each have a head login and a dashboard. Bible Study Band, Health Band and the Publicity Committee are kept. The four new bands appear on the site once the database update runs.</p>
   <h3>Privacy (checked)</h3>
   <p>Using a copy of the database, we confirmed each role sees only what it should: prayer requests are visible to the PCM executive and leaders only; band heads manage only their own band; the Publicity Committee can publish but cannot read care requests.</p>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Dashboards in action -->
@@ -226,14 +226,14 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
     <tr><td>Welfare Band head</td><td>${status('ok', 'Pass')} Runs Welfare only; cannot publish site posts; sent from Admin to their own dashboard</td></tr>
     <tr><td>All six band and committee heads</td><td>${status('ok', 'Pass')} Each signed in and is head of exactly their own band</td></tr>
   </table>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Studio -->
 <section class="page">
   <p class="eyebrow">For the Publicity Committee</p>
   <h2>The Studio</h2>
-  <p>Anyone on the Publicity Committee can make a finished poster in a minute: pick a template, type the details, add a photo and download. The layout, colours and the <b>CBU SDA PCM logo with the ministry's full name</b> are built in, so posters always look right. The Haven logo is not used on posters.</p>
+  <p>Anyone on the Publicity Committee can make a finished poster in a minute: pick a template, type the details, add a photo and download. The layout, colours and the <b>CBU SDA PCM logo with the ministry's full name</b> are built in, so posters always look right. CBU SDA PCM logo is not used on posters.</p>
   ${shot('studio-gallery.png', 'The Studio — choose a template', '', 78)}
   <h3>Templates</h3>
   <table>
@@ -245,7 +245,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
     <tr><td><b>Launch countdown</b></td><td>3, 2 or 1 days to go (colours change each day), headline, tagline, features, launch date, phone screen</td></tr>
   </table>
   <p class="muted" style="margin-top:3mm">Every template: Portrait (feeds), Square (WhatsApp) or Story (status) size · ministry name beside or under the logo · six headline fonts · text saved on the device while you work · PNG or HD download.</p>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <section class="page">
@@ -260,7 +260,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   </ol>
   ${studioPosters.length ? `<div class="grid3" style="margin-top:4mm">${studioPosters.map((s) => `<img src="${s}" style="width:100%;border-radius:2.5mm"/>`).join('')}</div><p class="muted" style="font-size:8pt;margin-top:1.5mm">Posters exported from the Studio</p>` : ''}
   ${launch.length ? `<h3>Launch countdown posters</h3><div class="launch">${launch.map((s) => `<img src="${s}"/>`).join('')}</div><p class="muted" style="font-size:8pt;margin-top:1.5mm">Ready to post three days, two days and one day before launch. Add the launch date in the Studio if you want it on them.</p>` : ''}
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Merch -->
@@ -270,7 +270,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   <p>The store was cleaned up: each product now has a clear illustration in the ministry's colours (it changes with the colour chosen), with search, categories, sorting and a simple cart. Orders are paid by Mobile Money or cash and collected on campus, and appear for leaders under <b>Admin → Merch orders</b>. Swap in real product photos when they are taken.</p>
   ${shot('merch.png', 'Merch store — best sellers and the full range', '', 105)}
   ${shot('merch-product.png', 'Product page — colour, size, quantity and add to cart', '', 72)}
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Logins -->
@@ -293,9 +293,9 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
         .join('')}</table>`
     )
     .join('')}
-  <p class="muted" style="margin-top:4mm;font-size:8.5pt">Sign in at ${SITE}/login → <b>Leadership sign-in</b>. The same logins work in the app. They use <code>@thehaven.test</code> addresses, which are not real inboxes, so “Forgot password?” emails cannot arrive; the developer re-issues passwords instead. Switch to real ministry emails when ready.</p>
+  <p class="muted" style="margin-top:4mm;font-size:8.5pt">Sign in at ${SITE}/login. The same logins work in the app. They use <code>@cbupcm.test</code> addresses, which are not real inboxes, so “Forgot password?” emails cannot arrive; the developer re-issues passwords instead. Switch to real ministry emails when ready.</p>
   <div class="banner ok" style="margin-top:4mm"><b>Active.</b> All 11 logins were signed in on the live site on ${today} and each opened the right dashboard.</div>
-  <div class="foot"><span>The Haven · Status report${withLogins ? ' · CONFIDENTIAL' : ''}</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report${withLogins ? ' · CONFIDENTIAL' : ''}</span><span class="n"></span></div>
 </section>
 
 <!-- Working / not working -->
@@ -314,14 +314,13 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
         <li>Publicity can publish what the site shows; band heads cannot</li>
         <li>Studio: six templates, photo upload, fonts, PNG export in three sizes</li>
         <li>Merch store redesigned; cart and checkout flow intact</li>
-        <li>Google sign-in is switched on (Developer checks)</li>
         <li>Mobile app code: type checks and lint pass</li>
       </ul>
     </div>
     <div class="card">
       <h4 style="color:#b42318">Not done or not yet confirmed</h4>
       <ul class="list">
-        <li><b>Google sign-in round trip</b> — the setting that sent people to “localhost” has been changed; a member still needs to sign in with Google on the live site to confirm</li>
+        <li><b>Member registration round trip</b> — a member still needs to register, confirm their email and sign in on the live site</li>
         <li><b>Branded emails</b> — written, not yet pasted into Supabase</li>
         <li><b>Ministry Wi-Fi</b> — the router cannot look up supabase.co, so the site and app fail on that network</li>
         <li>Supabase's built-in email sends only a few emails an hour; connect a mail service before relying on emails</li>
@@ -334,10 +333,9 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   </div>
   <h3>Also note</h3>
   <ul class="list">
-    <li>Leadership logins use <code>@thehaven.test</code> addresses, so password-reset emails cannot reach them; the developer re-issues passwords. Move to real ministry emails when ready.</li>
-    <li>The team intro deck in <code>presentation/</code> still shows the old logo.</li>
+    <li>Leadership logins use <code>@cbupcm.test</code> addresses, so password-reset emails cannot reach them; the developer re-issues passwords. Move to real ministry emails when ready.</li>
   </ul>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Next steps -->
@@ -346,7 +344,7 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
   <h2>To finish testing</h2>
   <ol class="steps">
     <li><b>Hand out the logins</b> (page 9), privately, one person at a time.</li>
-    <li><b>Members: confirm Google sign-in.</b> Ask a few students to sign in with Google on the website and in the app, RSVP to an event, join a band and send a test prayer request.</li>
+    <li><b>Members: confirm registration.</b> Ask a few students to register on the website, sign in there and in the app, RSVP to an event, join a band and send a test prayer request.</li>
     <li><b>Branded emails.</b> Supabase → Authentication → Email Templates: paste the files in <code>supabase/email-templates/</code> with their subjects.</li>
     <li><b>Each leader tries their dashboard:</b> Publicity posts news and makes a poster in the Studio; band heads post an announcement; the Chairperson schedules a counseling request and approves a volunteer.</li>
     <li><b>Fix the Wi-Fi.</b> Set the router's DNS to 1.1.1.1 and 8.8.8.8 (or set it on each phone and laptop).</li>
@@ -354,18 +352,17 @@ code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;border-radius:
     <li><b>Assign the real Bible Study Band head</b> under Admin → Bands &amp; committees, and remove the demo account.</li>
     <li><b>Before launch:</b> real emails for the leadership logins, real counsellor profiles, merch photos, a mail service for emails, and the launch date on the countdown posters.</li>
   </ol>
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 <!-- Brand -->
 <section class="page">
   <p class="eyebrow">Brand</p>
   <h2>Logo, posters and email</h2>
-  <p>The Haven's logo is now text only: a gold italic <i>the</i>, <b>Haven</b> in Fraunces, and a gold full stop for the light. Posters and official material carry the <b>CBU SDA PCM</b> shield with the full name, <b>The Copperbelt University SDA Public Campus Ministries</b>.</p>
-  ${photo(r('brand-kit/brand-sheet.png')) ? `<img src="${photo(r('brand-kit/brand-sheet.png'))}" style="width:82%;display:block;margin:0 auto;border-radius:3mm;border:1px solid #e4e7ec"/>` : ''}
+  <p>The logo is the <b>CBU SDA PCM</b> shield, shown with the short name. Official material carries the full name, <b>The Copperbelt University SDA Public Campus Ministries</b>.</p>
   ${posters.length ? `<h3>Ready-made posters</h3><div class="posters">${posters.map((p) => `<img src="${p}"/>`).join('')}</div>` : ''}
   ${shot('email-welcome.png', 'Welcome email for new members (to paste into Supabase)', '', 62)}
-  <div class="foot"><span>The Haven · Status report</span><span class="n"></span></div>
+  <div class="foot"><span>CBU SDA PCM · Status report</span><span class="n"></span></div>
 </section>
 
 </body></html>`
@@ -376,8 +373,8 @@ async function main() {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new' })
   const page = await browser.newPage()
   for (const [withLogins, name] of [
-    [true, 'The-Haven-Status-Report-CONFIDENTIAL.pdf'],
-    [false, 'The-Haven-Status-Report.pdf'],
+    [true, 'The-PCM-Status-Report-CONFIDENTIAL.pdf'],
+    [false, 'The-PCM-Status-Report.pdf'],
   ]) {
     await page.setContent(html({ withLogins }), { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)

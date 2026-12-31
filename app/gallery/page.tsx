@@ -154,21 +154,20 @@ export default function GalleryPage() {
   return (
     <MinistryPageShell
       heroImage="/Slider/KCM_0669.jpg"
-      eyebrow="Moments"
       title="Gallery"
       subtitle="Witness God's work through our ministry activities, events, and community outreach."
     >
       <MinistryContent>
       {/* Category Filter */}
-      <section className="py-8 max-w-4xl mx-auto">
-        <div className="flex flex-wrap justify-center gap-3">
+      <section>
+        <div className="flex flex-wrap gap-2">
           {categories.map((category) => (
             <button
               key={category.id}
               onClick={() => setSelectedCategory(category.id)}
-              className={`px-6 py-3 rounded-full transition-colors ${
+              className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-colors ${
                 selectedCategory === category.id
-                  ? "bg-ink text-white"
+                  ? "bg-navy text-white"
                   : "bg-white border border-border text-ink/80 hover:bg-canvas"
               }`}
             >
@@ -179,14 +178,14 @@ export default function GalleryPage() {
       </section>
 
       {/* Gallery Grid */}
-      <section id="gallery-content" className="py-12 max-w-4xl mx-auto">
+      <section id="gallery-content">
           {!galleryItems && <p className="text-center text-muted-foreground">Loading gallery...</p>}
           {galleryItems && filteredItems.length === 0 && (
             <p className="text-center text-muted-foreground">No media in this category yet.</p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredItems.map((item) => (
-              <div key={item.id} className="group rounded-2xl bg-white border border-border overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              <div key={item.id} className="group rounded-[1.75rem] border border-border bg-white overflow-hidden shadow-sm">
                 <div className="relative aspect-square overflow-hidden">
                   <Image
                     src={item.image}
@@ -218,7 +217,7 @@ export default function GalleryPage() {
                   
                   {/* Overlay Info */}
                   <div className="absolute bottom-0 left-0 right-0 p-4">
-                    <h3 className="text-lg font-semibold mb-2 text-white">{item.title}</h3>
+                    <h3 className="text-xl font-bold tracking-tight mb-2 text-white">{item.title}</h3>
                     <div className="flex items-center gap-4 text-sm text-white/80">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
@@ -247,12 +246,12 @@ export default function GalleryPage() {
       </section>
 
       {/* Submit Content */}
-      <section className="py-12 max-w-4xl mx-auto text-center border-t border-border">
-          <div className="rounded-3xl bg-white border border-border p-12 shadow-sm">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-navy/10 mb-6">
+      <section className="text-center">
+          <div className="rounded-[1.75rem] border border-border bg-white p-12 shadow-sm">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-navy-soft mb-6">
               <Camera className="w-8 h-8 text-navy" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-ink">Share Your Photos</h2>
+            <h2 className="text-3xl leading-[1.08] text-balance text-navy-deep md:text-5xl">Share Your Photos</h2>
             <p className="text-lg text-muted-foreground">
               Have photos or videos from our ministry events? Share them with a ministry leader to be featured in our gallery.
             </p>

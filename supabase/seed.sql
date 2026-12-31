@@ -1,4 +1,4 @@
--- The Haven — sample content for testing
+-- CBU SDA PCM — sample content for testing
 -- Run after schema.sql, migrations/002, migrations/003 and seed-bands.sql.
 -- Event dates are relative to "now" so the app always has upcoming events.
 -- Review or delete this content before launch.
@@ -23,14 +23,14 @@ INSERT INTO public.events (title, description, date, end_date, location, max_att
   ('Health Talk: Rest & Resilience', 'A practical session on sleep, stress and the Sabbath rest, ahead of exams.',
     date_trunc('day', now()) + interval '6 days 18 hours', date_trunc('day', now()) + interval '6 days 19 hours 30 minutes', 'Wellness Room', 60, 'special',
     (SELECT id FROM public.committees WHERE slug = 'health-band')),
-  ('Haven Games Night', 'Board games, music and food — an easy way to meet people at The Haven.',
+  ('PCM Games Night', 'Board games, music and food — an easy way to meet people at PCM.',
     date_trunc('day', now()) + interval '8 days 18 hours', date_trunc('day', now()) + interval '8 days 21 hours', 'Fellowship Hall', 80, 'fellowship', NULL);
 
 -- ───────── Posts ─────────
 INSERT INTO public.posts (title, content, excerpt, category, published_at) VALUES
-  ('Welcome to The Haven app',
-   'The Haven now has its own app. RSVP for events, join a ministry band, send a prayer request (anonymously if you prefer), request confidential counseling and order ministry merch — all in one place. Sign in with your Google account to get started.',
-   'RSVP, join a band, send prayer requests and more — sign in with Google to get started.', 'announcement', now() - interval '1 day'),
+  ('Welcome to the CBU SDA PCM app',
+   'CBU SDA PCM now has its own app. RSVP for events, join a ministry band, send a prayer request (anonymously if you prefer), request confidential counseling and order ministry merch — all in one place. Register with your email to get started.',
+   'RSVP, join a band, send prayer requests and more — register with your email to get started.', 'announcement', now() - interval '1 day'),
   ('Bible Study is back on Wednesdays',
    'Midweek Bible Study meets every Wednesday at 7:00 PM in the Ministry Center, Room A. This term we are studying the book of Daniel. No experience needed — just come.',
    'Wednesdays at 7:00 PM in Ministry Center Room A — this term: the book of Daniel.', 'ministry', now() - interval '3 days'),

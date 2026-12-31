@@ -16,28 +16,26 @@ export function PcmShield({ className, priority }: { className?: string; priorit
   )
 }
 
-/** Shield + "CBU SDA PCM" and, optionally, the full ministry name */
-export function PcmEndorsement({
-  tone = 'onDark',
-  full = false,
+/** Site logo: the shield with the ministry name beside it */
+export function PcmLogo({
+  tone = 'onLight',
+  priority,
   className,
 }: {
   tone?: 'onDark' | 'onLight'
-  full?: boolean
+  priority?: boolean
   className?: string
 }) {
   return (
-    <span className={cn('inline-flex items-center gap-3', className)}>
-      <PcmShield className="h-12" />
-      <span className="leading-tight">
-        <span className={cn('block text-sm font-bold tracking-[0.08em]', tone === 'onDark' ? 'text-white' : 'text-navy')}>
-          {BRAND.ministryShort}
+    <span className={cn('inline-flex items-center gap-2.5', className)}>
+      <PcmShield className="h-11" priority={priority} />
+      <span className="whitespace-nowrap leading-tight">
+        <span className={cn('block font-display text-lg font-bold leading-none tracking-tight', tone === 'onDark' ? 'text-white' : 'text-navy')}>
+          {BRAND.name}
         </span>
-        {full && (
-          <span className={cn('block text-xs mt-0.5', tone === 'onDark' ? 'text-white/60' : 'text-muted-foreground')}>
-            {BRAND.ministry}
-          </span>
-        )}
+        <span className={cn('mt-1 block text-[11px] leading-none', tone === 'onDark' ? 'text-white/70' : 'text-muted-foreground')}>
+          Public Campus Ministries
+        </span>
       </span>
     </span>
   )

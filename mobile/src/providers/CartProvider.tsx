@@ -1,7 +1,9 @@
 import 'expo-sqlite/localStorage/install';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 
-import { getProductBySlug, type MerchColor, type MerchSize } from '@/data/merch';
+import { getProductBySlug, useProducts, type MerchColor, type MerchSize } from '@/data/merch';
+import { loadProducts } from '@/lib/store';
 
 export type CartLine = {
   lineId: string;
@@ -23,8 +25,8 @@ type CartState = {
   toggleWishlist: (slug: string) => void;
 };
 
-const CART_KEY = 'haven.cart';
-const WISHLIST_KEY = 'haven.wishlist';
+const CART_KEY = 'pcm.cart';
+const WISHLIST_KEY = 'pcm.wishlist';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -49,15 +51,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => load(CART_KEY, []));
   const [wishlist, setWishlist] = useState<string[]>(() => load(WISHLIST_KEY, []));
 
+  const products = useProducts();
+
+  // Prices and stock are managed on the website, so refresh them on start and when the app is reopened
+  useEffect(() => {
+    loadProducts();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && loadProducts());
+    return () => sub.remove();
+  }, []);
   useEffect(() => save(CART_KEY, lines), [lines]);
   useEffect(() => save(WISHLIST_KEY, wishlist), [wishlist]);
 
   const value = useMemo<CartState>(() => {
-    const valid = lines.filter((l) => getProductBySlug(l.productSlug));
+    const valid = lines.filter((l) => getProductBySlug(products, l.productSlug));
     return {
       lines: valid,
       itemCount: valid.reduce((n, l) => n + l.quantity, 0),
-      subtotalZmw: valid.reduce((sum, l) => sum + (getProductBySlug(l.productSlug)?.priceZmw ?? 0) * l.quantity, 0),
+      subtotalZmw: valid.reduce((sum, l) => sum + (getProductBySlug(products, l.productSlug)?.priceZmw ?? 0) * l.quantity, 0),
       add: (line) =>
         setLines((prev) => {
           const same = prev.find(
@@ -82,7 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toggleWishlist: (slug) =>
         setWishlist((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])),
     };
-  }, [lines, wishlist]);
+  }, [lines, wishlist, products]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

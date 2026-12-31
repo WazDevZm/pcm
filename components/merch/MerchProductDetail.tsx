@@ -4,17 +4,17 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Banknote, Check, Heart, Minus, Plus, ShoppingBag, Smartphone, Truck } from 'lucide-react'
 import type { MerchProduct, MerchColor, MerchSize } from '@/lib/merch-data'
-import { formatZmw, getRelatedProducts, productArt, FREE_DELIVERY_THRESHOLD_ZMW } from '@/lib/merch-data'
+import { formatZmw, getRelatedProducts, isPlaceholderPhoto, FREE_DELIVERY_THRESHOLD_ZMW } from '@/lib/merch-data'
 import { useMerchCart } from './MerchCartProvider'
 import { MerchProductCard } from './MerchProductCard'
-import { ProductArt } from './ProductArt'
+import { ProductPhoto } from './ProductPhoto'
 import { SiteNav } from '@/components/layout/SiteNav'
 import { HomeFooter } from '@/components/home/HomeFooter'
 import { Button } from '@/components/ui/button'
-import { SectionHeader } from '@/components/ui/haven'
+import { SectionHeader } from '@/components/ui/kit'
 import { cn } from '@/lib/utils'
 
-export function MerchProductDetail({ product }: { product: MerchProduct }) {
+export function MerchProductDetail({ product, all }: { product: MerchProduct; all: MerchProduct[] }) {
   const { addItem, toggleWishlist, isInWishlist } = useMerchCart()
   const [size, setSize] = useState<MerchSize>(product.sizes?.[0] ?? 'One Size')
   const [color, setColor] = useState<MerchColor | undefined>(product.colors?.[0])
@@ -23,9 +23,10 @@ export function MerchProductDetail({ product }: { product: MerchProduct }) {
 
   const sizes = product.sizes
   const colors = product.colors
-  const related = getRelatedProducts(product)
+  const related = getRelatedProducts(product, all)
   const wished = isInWishlist(product.id)
-  const art = productArt(product, color?.hex)
+  const photos = product.images?.length ? product.images : [product.image]
+  const [photo, setPhoto] = useState(0)
 
   const handleAddToCart = () => {
     if (!product.inStock) return
@@ -45,11 +46,9 @@ export function MerchProductDetail({ product }: { product: MerchProduct }) {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <div className="bg-navy-deep">
-        <SiteNav />
-      </div>
+      <SiteNav />
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-6 py-8 md:py-12">
+      <main className="max-w-7xl mx-auto px-5 sm:px-6 pb-20 pt-28 md:pt-32">
         <Link href="/merch" className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-navy-deep mb-6">
           <ArrowLeft className="h-4 w-4" /> Merch store
         </Link>
@@ -58,7 +57,7 @@ export function MerchProductDetail({ product }: { product: MerchProduct }) {
           {/* Gallery */}
           <div>
             <div className="relative aspect-square overflow-hidden rounded-[2rem]">
-              <ProductArt kind={art.kind} color={art.color} rounded={false} />
+              <ProductPhoto src={photos[photo]} alt={product.name} priority sizes="(min-width: 1024px) 50vw, 100vw" />
               {!product.inStock && (
                 <span className="absolute top-5 left-5 rounded-full bg-ink/85 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white">Sold out</span>
               )}
@@ -66,27 +65,28 @@ export function MerchProductDetail({ product }: { product: MerchProduct }) {
                 <span className="absolute top-5 left-5 rounded-full bg-gold px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-ink">{product.badge}</span>
               )}
             </div>
-            {colors && colors.length > 1 && (
+            {photos.length > 1 && (
               <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
-                {colors.map((c) => (
+                {photos.map((src, i) => (
                   <button
-                    key={c.id}
+                    key={src}
                     type="button"
-                    onClick={() => setColor(c)}
-                    aria-label={`Show in ${c.name}`}
-                    className={cn('aspect-square overflow-hidden rounded-2xl ring-2 ring-offset-2 ring-offset-canvas transition', color?.id === c.id ? 'ring-navy' : 'ring-transparent opacity-80 hover:opacity-100')}
+                    onClick={() => setPhoto(i)}
+                    aria-label={`Show photo ${i + 1}`}
+                    aria-pressed={photo === i}
+                    className={cn('relative aspect-square overflow-hidden rounded-2xl ring-2 ring-offset-2 ring-offset-canvas transition', photo === i ? 'ring-navy' : 'ring-transparent opacity-80 hover:opacity-100')}
                   >
-                    <ProductArt kind={art.kind} color={c.hex} rounded={false} />
+                    <ProductPhoto src={src} sizes="120px" />
                   </button>
                 ))}
               </div>
             )}
+            {isPlaceholderPhoto(photos[photo]) && <p className="mt-3 text-sm text-muted-foreground">Sample photo. The real item may look different.</p>}
           </div>
 
           {/* Details */}
           <div className="lg:pt-2">
-            <p className="eyebrow text-navy capitalize">{product.category}</p>
-            <h1 className="mt-2 text-4xl md:text-5xl leading-[1.05] text-ink">{product.name}</h1>
+            <h1 className="text-4xl md:text-5xl leading-[1.05] text-ink">{product.name}</h1>
             <div className="mt-4 flex items-baseline gap-3">
               <span className="text-3xl font-extrabold">{formatZmw(product.priceZmw)}</span>
               {product.compareAtPriceZmw && (
@@ -174,7 +174,7 @@ export function MerchProductDetail({ product }: { product: MerchProduct }) {
 
         {related.length > 0 && (
           <section className="mt-20">
-            <SectionHeader eyebrow="More from the store" title="You may also like" action={{ label: 'All merch', href: '/merch' }} className="!mb-8" />
+            <SectionHeader title="You may also like" action={{ label: 'All merch', href: '/merch' }} className="!mb-8" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 md:gap-x-6">
               {related.map((p) => (
                 <MerchProductCard key={p.id} product={p} />

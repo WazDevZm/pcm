@@ -4,16 +4,15 @@ import Link from 'next/link'
 import { Check, Heart, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { MerchProduct } from '@/lib/merch-data'
-import { formatZmw, productArt } from '@/lib/merch-data'
+import { formatZmw } from '@/lib/merch-data'
 import { useMerchCart } from './MerchCartProvider'
-import { ProductArt } from './ProductArt'
+import { ProductPhoto } from './ProductPhoto'
 import { cn } from '@/lib/utils'
 
 export function MerchProductCard({ product }: { product: MerchProduct }) {
   const { addItem, toggleWishlist, isInWishlist } = useMerchCart()
   const [added, setAdded] = useState(false)
   const wished = isInWishlist(product.id)
-  const art = productArt(product)
   // Items with sizes or colours need the product page; the rest add straight to the cart
   const needsOptions = Boolean(product.sizes?.length || (product.colors?.length ?? 0) > 1)
 
@@ -33,10 +32,8 @@ export function MerchProductCard({ product }: { product: MerchProduct }) {
 
   return (
     <article className="group relative flex flex-col">
-      <Link href={`/merch/${product.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl">
-        <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]">
-          <ProductArt kind={art.kind} color={art.color} rounded={false} />
-        </div>
+      <Link href={`/merch/${product.slug}`} className="relative block aspect-square overflow-hidden rounded-[1.75rem]">
+        <ProductPhoto src={product.image} alt={product.name} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="transition-transform duration-500 group-hover:scale-[1.04]" />
         {!product.inStock ? (
           <span className="absolute top-3 left-3 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Sold out</span>
         ) : product.badge ? (

@@ -1,16 +1,12 @@
 import * as Linking from 'expo-linking';
-import * as WebBrowser from 'expo-web-browser';
 
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
-WebBrowser.maybeCompleteAuthSession();
-
 /**
- * Deep link Supabase sends the user back to after Google sign-in.
- * Expo Go: exp://<host>/--/auth/callback · builds: thehaven://auth/callback
+ * Email links come back to the auth/callback deep link.
+ * Expo Go: exp://<host>/--/auth/callback · builds: cbupcm://auth/callback
  * Both must be listed under Supabase → Authentication → URL Configuration → Redirect URLs.
  */
-export const authRedirectUrl = Linking.createURL('auth/callback');
 
 const exchanged = new Set<string>();
 
@@ -28,39 +24,25 @@ export async function completeAuthFromUrl(url: string) {
   if (error) throw new Error(error.message);
 }
 
-/** Opens Google sign-in in a secure browser sheet. Returns false if the user cancelled. */
-export async function signInWithGoogle(): Promise<boolean> {
-  if (!isSupabaseConfigured) {
-    throw new Error('Sign-in needs Supabase. Add your project URL and key to .env, then restart Expo.');
-  }
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: authRedirectUrl,
-      skipBrowserRedirect: true,
-      queryParams: { prompt: 'select_account' },
-    },
-  });
-  if (error) throw new Error(error.message);
-
-  const result = await WebBrowser.openAuthSessionAsync(data.url, authRedirectUrl);
-  if (result.type !== 'success') return false;
-
-  await completeAuthFromUrl(result.url);
-  return true;
-}
-
 export async function signInWithEmail(email: string, password: string) {
   if (!isSupabaseConfigured) throw new Error('Sign-in needs Supabase configured in .env.');
-  // Pasted logins often carry a stray space or line break; issued passwords never contain spaces
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.replace(/\s+/g, '') });
+  // Pasted logins often carry a stray space or line break at the ends (same rule as the website)
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.trim() });
   if (error) throw new Error(error.message);
 }
 
 export async function sendPasswordReset(email: string) {
   if (!isSupabaseConfigured) throw new Error('Password reset needs Supabase configured in .env.');
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirectUrl });
+  // reset=1 tells the callback screen to ask for a new password
+  const redirectTo = Linking.createURL('auth/callback', { queryParams: { reset: '1' } });
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  if (error) throw new Error(error.message);
+}
+
+export const isPasswordReset = (url: string) => Linking.parse(url).queryParams?.reset === '1';
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
   if (error) throw new Error(error.message);
 }
 

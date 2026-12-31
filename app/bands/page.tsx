@@ -4,25 +4,18 @@ import { BookOpen, Megaphone, Heart, Activity, Users, ArrowRight, Clock } from '
 import { MinistryPageShell } from '@/components/layout/MinistryPageShell'
 import { MinistryContent } from '@/components/layout/MinistryContent'
 import { Button } from '@/components/ui/button'
-import { cardClass, cardHoverClass } from '@/components/ui/haven'
+import { cardClass, cardHoverClass } from '@/components/ui/kit'
 import { getBands } from '@/lib/bands'
 import { resolveImage } from '@/lib/site-images'
+import { bandIcon } from '@/lib/band-icons'
 import { cn } from '@/lib/utils'
-
-const iconMap: Record<string, typeof BookOpen> = {
-  'bible-study-band': BookOpen,
-  'publicity-committee': Megaphone,
-  'welfare-band': Heart,
-  'health-band': Activity,
-  'witnessing-band': Users,
-}
 
 /** Re-read bands from Supabase at most once a minute */
 export const revalidate = 60
 
 export const metadata = {
-  title: 'Bands & Committees | The Haven',
-  description: 'Explore ministry bands and committees at The Haven.',
+  title: 'Bands & Committees | CBU SDA PCM',
+  description: 'Explore ministry bands and committees at CBU SDA PCM.',
 }
 
 export default async function BandsPage() {
@@ -31,15 +24,14 @@ export default async function BandsPage() {
   return (
     <MinistryPageShell
       heroImage="/Slider/KCM_0669.jpg"
-      eyebrow="Find your place"
       title="Ministry bands"
       subtitle="Each band serves a unique role in our campus ministry. Open a band to see announcements, events and leaders — and join in."
     >
       <MinistryContent>
-        <div className="max-w-6xl mx-auto">
+        <div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {bands.map((band, i) => {
-              const Icon = iconMap[band.slug ?? ''] ?? Users
+              const Icon = bandIcon(band.slug)
               return (
                 <Link
                   key={band.id}

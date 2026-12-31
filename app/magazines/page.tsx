@@ -55,17 +55,16 @@ export default function MagazinesPage() {
   return (
     <MinistryPageShell
       heroImage="/Slider/KCM_0799.jpg"
-      eyebrow="Read"
       title="Magazines"
       subtitle="Spiritual publications and study materials for your faith journey."
     >
       <MinistryContent>
-        <div id="magazines-content" className="max-w-4xl mx-auto">
+        <div id="magazines-content">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {magazines.map((magazine, index) => (
               <div
                 key={index}
-                className="rounded-2xl bg-white border border-border overflow-hidden hover:shadow-md transition-shadow"
+                className="rounded-[1.75rem] border border-border bg-white overflow-hidden"
               >
                 <div className="relative aspect-[3/4] bg-muted">
                   <Image
@@ -81,13 +80,13 @@ export default function MagazinesPage() {
                     <BookOpen className="w-5 h-5 text-navy" />
                     <span className="text-sm text-muted-foreground">{magazine.issue}</span>
                   </div>
-                  <h3 className="text-xl font-semibold mb-2 text-ink">{magazine.title}</h3>
+                  <h3 className="text-xl font-bold tracking-tight mb-2 text-ink">{magazine.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-4">{magazine.description}</p>
                   <div className="flex flex-wrap gap-2 mb-6">
                     {magazine.topics.map((topic) => (
                       <span
                         key={topic}
-                        className="px-2 py-1 bg-navy/10 rounded-full text-xs text-navy"
+                        className="px-2 py-1 bg-navy-soft rounded-full text-xs text-navy"
                       >
                         {topic}
                       </span>
@@ -96,7 +95,7 @@ export default function MagazinesPage() {
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      className="flex-1 bg-navy text-white hover:bg-navy/90 rounded-full"
+                      className="flex-1"
                     >
                       <Eye className="w-4 h-4 mr-1" />
                       Read
@@ -104,7 +103,7 @@ export default function MagazinesPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="rounded-full border-border"
+                     
                     >
                       <Download className="w-4 h-4" />
                     </Button>

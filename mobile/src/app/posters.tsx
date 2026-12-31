@@ -31,7 +31,7 @@ export default function PostersScreen() {
           return;
         }
       }
-      await Share.share({ title: poster.title, message: `${poster.title}\n${poster.caption}\n\n— The Haven` });
+      await Share.share({ title: poster.title, message: `${poster.title}\n${poster.caption}\n\n— CBU SDA PCM` });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -42,7 +42,7 @@ export default function PostersScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Posters' }} />
-      <Txt color={colors.textMuted}>Share what&apos;s on at The Haven with friends, class groups and your status.</Txt>
+      <Txt color={colors.textMuted}>Share what&apos;s on at CBU SDA PCM with friends, class groups and your status.</Txt>
       {error ? <Notice tone="error">{error}</Notice> : null}
       {POSTERS.map((p) => (
         <Card key={p.id} style={{ padding: 0, overflow: 'hidden' }}>

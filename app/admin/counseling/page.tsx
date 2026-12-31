@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { CalendarCheck, CheckCircle2, MessagesSquare, Phone, Mail } from 'lucide-react'
 import { AdminPage, LoadingRows, StatusTabs, useQueue, when } from '@/components/admin/kit'
-import { Badge, Card, EmptyState, Notice, fieldClass } from '@/components/ui/haven'
+import { Badge, Card, EmptyState, Notice, fieldClass } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { getCounseling, updateCounseling, type CounselingRow, type CounselingStatus } from '@/lib/data/queues'
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Original calm instrumental for The Haven intro video (no samples, no licensing).
+Original calm instrumental for CBU SDA PCM intro video (no samples, no licensing).
 Warm pad + soft piano arpeggios + gentle bass in D major, with a convolution reverb.
 
     python3 scripts/video/music.py <seconds> <out.wav>

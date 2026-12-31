@@ -19,8 +19,9 @@ import { uploadImage } from '@/lib/storage'
 import { getBandCounts } from '@/lib/data/admin'
 import type { Band, BandAnnouncement, Event } from '@/lib/supabase'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { MerchDesk } from '@/components/merch/MerchDesk'
 import { BandMembers } from '@/components/bands/BandMembers'
-import { HavenWordmark } from '@/components/brand/HavenLogo'
+import { PcmLogo } from '@/components/brand/PcmShield'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -215,7 +216,7 @@ export default function BandAdminDashboard() {
             <Link href="/band-admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/75 hover:text-white">
               <ArrowLeft className="h-4 w-4" /> My bands
             </Link>
-            <Link href="/" aria-label="The Haven home"><HavenWordmark tone="onDark" className="text-xl" /></Link>
+            <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo tone="onDark" /></Link>
           </div>
           <p className="eyebrow text-gold mt-8">Band dashboard</p>
           <h1 className="mt-2 text-3xl md:text-4xl">{band.name}</h1>
@@ -229,19 +230,19 @@ export default function BandAdminDashboard() {
         {/* Band Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <div className="rounded-2xl bg-white border border-border p-4 text-center">
-            <div className="font-serif text-3xl text-ink">{bandStats.memberCount ?? '—'}</div>
+            <div className="font-display text-3xl text-ink">{bandStats.memberCount ?? '—'}</div>
             <div className="text-xs text-muted-foreground mt-1">Members</div>
           </div>
           <div className="rounded-2xl bg-white border border-border p-4 text-center">
-            <div className="font-serif text-3xl text-ink">{bandStats.upcomingEvents}</div>
+            <div className="font-display text-3xl text-ink">{bandStats.upcomingEvents}</div>
             <div className="text-xs text-muted-foreground mt-1">Upcoming Events</div>
           </div>
           <div className="rounded-2xl bg-white border border-border p-4 text-center">
-            <div className="font-serif text-3xl text-ink">{bandStats.totalAnnouncements}</div>
+            <div className="font-display text-3xl text-ink">{bandStats.totalAnnouncements}</div>
             <div className="text-xs text-muted-foreground mt-1">Announcements</div>
           </div>
           <div className="rounded-2xl bg-white border border-border p-4 text-center">
-            <div className="font-serif text-3xl text-ink">{bandStats.activeVolunteers ?? '—'}</div>
+            <div className="font-display text-3xl text-ink">{bandStats.activeVolunteers ?? '—'}</div>
             <div className="text-xs text-muted-foreground mt-1">Active Volunteers</div>
           </div>
         </div>
@@ -264,14 +265,21 @@ export default function BandAdminDashboard() {
           </Link>
         )}
 
-        <Tabs defaultValue="announcements">
+        <Tabs defaultValue={slug === 'entrepreneurship-committee' ? 'merch' : 'announcements'}>
           <TabsList className="bg-white mb-6">
+            {slug === 'entrepreneurship-committee' && <TabsTrigger value="merch">Merch</TabsTrigger>}
             <TabsTrigger value="announcements">Announcements</TabsTrigger>
             <TabsTrigger value="events">Events</TabsTrigger>
             <TabsTrigger value="details">Band Details</TabsTrigger>
             <TabsTrigger value="leader">Leadership</TabsTrigger>
             <TabsTrigger value="members">Members</TabsTrigger>
           </TabsList>
+
+          {slug === 'entrepreneurship-committee' && (
+            <TabsContent value="merch">
+              <MerchDesk />
+            </TabsContent>
+          )}
 
           <TabsContent value="announcements" className="space-y-6">
             <div className="rounded-2xl bg-white ring-1 ring-border p-6 space-y-4">
