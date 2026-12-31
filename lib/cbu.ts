@@ -16,16 +16,52 @@ export const CBU_SCHOOLS = [
   'Directorate of Distance Education and Open Learning',
 ] as const
 
-/** Suggestions only: students can type any programme */
-export const PROGRAMME_SUGGESTIONS: Partial<Record<(typeof CBU_SCHOOLS)[number], string[]>> = {
-  'School of Business': ['Accountancy', 'Banking and Finance', 'Business Administration', 'Marketing', 'Transport and Logistics Management'],
+/**
+ * Programmes under each school, for the register form's dropdown.
+ * Compiled 31 Dec 2026 from the programme pages on cbu.ac.zm. Some of those pages disagree or are
+ * out of date, so the form always offers "My programme isn't listed" too. An empty list (graduate
+ * studies) shows a text box instead.
+ */
+export const CBU_PROGRAMMES: Record<(typeof CBU_SCHOOLS)[number], readonly string[]> = {
+  'School of Business': [
+    'Accountancy', 'Banking and Finance', 'Business Administration', 'Business and Project Management', 'Human Resource Management', 'Marketing',
+    'Pensions and Insurance', 'Production and Operations Management', 'Public Procurement', 'Purchasing and Supply', 'Transport and Logistics Management',
+  ],
   'School of the Built Environment': ['Architecture', 'Construction Management', 'Quantity Surveying', 'Real Estate Studies', 'Urban and Regional Planning'],
-  'School of Engineering': ['Aeronautical Engineering', 'Civil Engineering', 'Electrical Engineering', 'Electromechanical Engineering', 'Mechanical Engineering', 'Mechatronics Engineering', 'Telecommunications'],
-  'School of Humanities and Social Sciences': ['Development Studies', 'Economics', 'Hospitality and Tourism Management', 'Laws', 'Musicology', 'Music with Performance', 'Peace and Conflict Studies'],
-  'School of Mathematics and Natural Sciences': ['Bioinformatics', 'Biotechnology', 'Chemistry', 'Mathematics', 'Microbiology', 'Physics'],
-  'Michael Chilufya Sata School of Medicine': ['Biomedical Sciences', 'Clinical Medicine', 'Dental Surgery', 'Environmental Health', 'Medicine and Surgery', 'Occupational Therapy', 'Physiotherapy', 'Public Health'],
-  'School of Mines and Mineral Sciences': ['Chemical Engineering', 'Environmental Engineering', 'Metallurgical Engineering', 'Mining Engineering'],
-  'School of Natural Resources': ['Agroforestry', 'Animal Science', 'Fisheries and Aquaculture', 'Forestry', 'Wildlife Management'],
+  'School of Engineering': [
+    'Aeronautical Engineering', 'Civil Engineering', 'Construction', 'Electrical and Electronics Engineering', 'Electromechanical Engineering',
+    'Mechanical Engineering', 'Mechatronics Engineering', 'Telecommunications and Electronics Engineering',
+    'Diploma in Aeronautical Engineering', 'Diploma in Telecommunications',
+  ],
+  'School of Graduate Studies': [],
+  'School of Humanities and Social Sciences': [
+    'Development Studies', 'Economics', 'Governance and Social Development', 'Hospitality and Tourism Management', 'Laws', 'Music with Education',
+    'Music with Performance', 'Musicology', 'Peace and Conflict Studies', 'Public Administration',
+  ],
+  'School of Information and Communication Technology': [
+    'Computer Engineering', 'Computer Science', 'ICT with Education', 'Information Systems', 'Information Technology', 'Diploma in Information Technology',
+  ],
+  'School of Mathematics and Natural Sciences': [
+    'Biodiversity and Ecology', 'Bioinformatics', 'Biology', 'Biology with Education', 'Biotechnology', 'Chemistry', 'Chemistry with Education',
+    'Entomology', 'Mathematics', 'Mathematics with Education', 'Microbiology', 'Physics', 'Physics with Education',
+  ],
+  'Michael Chilufya Sata School of Medicine': [
+    'Biomedical Sciences', 'Clinical Medicine', 'Dental Surgery', 'Environmental Health', 'Medicine and Surgery', 'Occupational Therapy', 'Physiotherapy', 'Public Health',
+  ],
+  'School of Mines and Mineral Sciences': [
+    'Chemical Engineering', 'Environmental Engineering', 'Geomatics Engineering', 'Metallurgical Engineering', 'Mining and Exploration Geology', 'Mining Engineering',
+  ],
+  'School of Natural Resources': [
+    'Agriculture (Agronomy)', 'Agroforestry', 'Animal Science', 'Aquatic Resources Science and Management', 'Bioenergy Science', 'Fisheries and Aquaculture',
+    'Forestry and Environmental Management', 'Natural Resources Management and Climate Change', 'Plant and Environmental Sciences', 'Wildlife Management', 'Wood Science and Technology',
+  ],
+  'Dag Hammarskjöld Institute for Peace and Conflict Studies': [
+    'Peace and Conflict Studies', 'MA in Peace and Conflict Studies', 'PhD in Governance, Peace and Development',
+  ],
+  'Directorate of Distance Education and Open Learning': [
+    'Business Studies with Education', 'Chemical Engineering', 'Environmental Engineering', 'Human Resource Management', 'ICT with Education', 'Laws',
+    'Mathematics Education', 'Metallurgical Engineering', 'Mining Engineering', 'Peace and Conflict Studies', 'Pensions and Insurance', 'Public Administration', 'Transport and Logistics Management',
+  ],
 }
 
 export const YEARS_OF_STUDY = [1, 2, 3, 4, 5] as const

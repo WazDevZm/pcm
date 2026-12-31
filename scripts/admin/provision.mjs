@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import { withPasswords, writeHandover } from './accounts.mjs'
-import { authEmailConfig } from './email-templates.mjs'
+import { SITE, authEmailConfig } from './email-templates.mjs'
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
 const readEnv = (file) =>
@@ -126,7 +126,7 @@ async function main() {
   ;['http://localhost:3000/**', 'exp://**', 'cbupcm://**'].forEach((u) => allow.add(u))
   if (site) allow.add(`${site}/**`)
   // Email links (confirm, reset) land on the live site, not localhost
-  const siteUrl = site ?? 'https://pcm-pi.vercel.app'
+  const siteUrl = site ?? SITE
   allow.add(`${siteUrl}/**`)
   const patch = { uri_allow_list: [...allow].join(','), site_url: siteUrl, ...authEmailConfig() }
   await api('PATCH', '/config/auth', patch)
@@ -134,7 +134,7 @@ async function main() {
   console.log('  Redirect URLs:', patch.uri_allow_list)
 
   // 5. Hand-over file
-  writeHandover(created, site ?? 'https://pcm-pi.vercel.app')
+  writeHandover(created, site ?? SITE)
   console.log('✓ Wrote CREDENTIALS.local.md')
 }
 
