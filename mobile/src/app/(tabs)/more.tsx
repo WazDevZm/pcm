@@ -1,7 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet, View } from 'react-native';
 
-import { HavenSymbol, PcmEndorsement } from '@/components/brand';
+import { PcmEndorsement, PcmShield } from '@/components/brand';
 import { Badge, Button, Card, ListRow, Screen, Txt, type IconName } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { getManagedBands } from '@/lib/api';
@@ -41,7 +41,7 @@ export default function MoreScreen() {
     <Screen>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={styles.avatar}>
-          <HavenSymbol size={30} tone="white" />
+          <PcmShield height={34} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           {user ? (
@@ -112,7 +112,7 @@ export default function MoreScreen() {
       />
 
       <Group
-        title="The Haven"
+        title="CBU SDA PCM"
         items={[
           { icon: 'mail-outline', title: 'Contact us', href: '/contact' },
           { icon: 'receipt-outline', title: 'My orders', href: '/orders' },

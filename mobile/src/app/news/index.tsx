@@ -58,7 +58,7 @@ export default function NewsScreen() {
                 </Txt>
               ) : null}
               <Txt variant="small" color={colors.textFaint}>
-                {post.author?.name ?? 'The Haven team'} · {formatLongDate(post.published_at)}
+                {post.author?.name ?? 'The PCM team'} · {formatLongDate(post.published_at)}
               </Txt>
             </View>
           </Card>
@@ -67,7 +67,7 @@ export default function NewsScreen() {
         <EmptyState
           icon="newspaper-outline"
           title="No stories yet"
-          body="News, testimonies and announcements from The Haven will appear here."
+          body="News, testimonies and announcements from CBU SDA PCM will appear here."
         />
       ) : null}
     </Screen>

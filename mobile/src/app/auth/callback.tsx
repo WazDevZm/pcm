@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, EmptyState, Loading } from '@/components/ui';
-import { completeAuthFromUrl } from '@/lib/auth';
+import { completeAuthFromUrl, isPasswordReset } from '@/lib/auth';
 import { errorMessage } from '@/lib/format';
 import { colors } from '@/theme';
 
-/** Deep-link landing for OAuth / email confirmation redirects (thehaven://auth/callback?code=…) */
+/** Deep-link landing for email confirmation and password-reset links (cbupcm://auth/callback?code=…) */
 export default function AuthCallback() {
   const url = Linking.useLinkingURL();
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +16,11 @@ export default function AuthCallback() {
   useEffect(() => {
     if (!url) return;
     completeAuthFromUrl(url)
-      .then(() => (router.canDismiss() ? router.dismissAll() : router.replace('/')))
+      .then(() => {
+        if (isPasswordReset(url)) router.replace('/new-password');
+        else if (router.canDismiss()) router.dismissAll();
+        else router.replace('/');
+      })
       .catch((e) => setError(errorMessage(e)));
   }, [url]);
 

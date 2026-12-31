@@ -29,7 +29,7 @@ export interface Post {
 
 export type EventCategory = 'worship' | 'outreach' | 'study' | 'fellowship' | 'special';
 
-export interface HavenEvent {
+export interface PcmEvent {
   id: string;
   title: string;
   description: string;

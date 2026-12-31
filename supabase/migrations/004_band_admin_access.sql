@@ -1,5 +1,5 @@
--- Band admin access for The Haven app
--- Run after 003_the_haven_app.sql
+-- Band admin access for the CBU SDA PCM app
+-- Run after 003_mobile_app.sql
 -- Band admins and band leaders (who may be students) can see and remove the members of the bands they manage.
 
 CREATE OR REPLACE FUNCTION public.manages_band(band UUID)

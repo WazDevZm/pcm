@@ -1,24 +1,27 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { MerchProductDetail } from '@/components/merch/MerchProductDetail'
-import { getProductBySlug, MERCH_PRODUCTS } from '@/lib/merch-data'
+import { getStoreProducts } from '@/lib/data/merch'
+import { createServerSupabase } from '@/lib/supabase-server'
 
 type Props = { params: { slug: string } }
 
-export function generateStaticParams() {
-  return MERCH_PRODUCTS.map((p) => ({ slug: p.slug }))
+export const revalidate = 60
+/** Product pages are built on first visit, so new products work straight away */
+export const generateStaticParams = () => []
+
+const products = cache(() => getStoreProducts(createServerSupabase()))
+
+export async function generateMetadata({ params }: Props) {
+  const product = (await products()).find((p) => p.slug === params.slug)
+  return product
+    ? { title: `${product.name} | PCM Merch Store`, description: product.description }
+    : { title: 'Product not found' }
 }
 
-export function generateMetadata({ params }: Props) {
-  const product = getProductBySlug(params.slug)
-  if (!product) return { title: 'Product not found' }
-  return {
-    title: `${product.name} | PCM Merch Store`,
-    description: product.description,
-  }
-}
-
-export default function MerchProductPage({ params }: Props) {
-  const product = getProductBySlug(params.slug)
+export default async function MerchProductPage({ params }: Props) {
+  const all = await products()
+  const product = all.find((p) => p.slug === params.slug)
   if (!product) notFound()
-  return <MerchProductDetail product={product} />
+  return <MerchProductDetail product={product} all={all} />
 }

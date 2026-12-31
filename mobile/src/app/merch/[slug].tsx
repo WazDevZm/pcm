@@ -6,7 +6,7 @@ import { Dimensions, Pressable, ScrollView, StyleSheet, View } from 'react-nativ
 import { ProductCard } from '@/components/shop/ProductCard';
 import { QuantityStepper } from '@/components/shop/QuantityStepper';
 import { Badge, Button, Chips, EmptyState, Ionicons, Notice, Screen, SectionHeader, Txt } from '@/components/ui';
-import { formatZmw, getProductBySlug, getRelatedProducts, type MerchColor, type MerchSize } from '@/data/merch';
+import { formatZmw, getProductBySlug, getRelatedProducts, useProducts, type MerchColor, type MerchSize } from '@/data/merch';
 import { useCart } from '@/providers/CartProvider';
 import { colors, radius, space } from '@/theme';
 
@@ -15,7 +15,8 @@ const CARD_W = (SCREEN_W - space.lg * 2 - space.md) / 2;
 
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const product = getProductBySlug(String(slug));
+  const products = useProducts();
+  const product = getProductBySlug(products, String(slug));
   const { add, wishlist, toggleWishlist, itemCount } = useCart();
 
   const [slide, setSlide] = useState(0);
@@ -43,7 +44,7 @@ export default function ProductScreen() {
 
   const images = product.images?.length ? product.images : [product.image];
   const wished = wishlist.includes(product.slug);
-  const related = getRelatedProducts(product);
+  const related = getRelatedProducts(products, product);
 
   const addToCart = () => {
     setError(null);
@@ -179,10 +180,10 @@ export default function ProductScreen() {
             {added ? <Button label="View cart" variant="secondary" icon="bag-handle-outline" href="/cart" /> : null}
           </>
         ) : (
-          <Notice>This item is sold out for now. Check back soon or ask at The Haven merch table.</Notice>
+          <Notice>This item is sold out for now. Check back soon or ask at the PCM merch table.</Notice>
         )}
 
-        <Notice>Pay on collection at The Haven merch table — no payment is taken in the app.</Notice>
+        <Notice>Pay on collection at the PCM merch table — no payment is taken in the app.</Notice>
 
         {related.length ? (
           <View style={{ gap: space.md, marginTop: space.md }}>

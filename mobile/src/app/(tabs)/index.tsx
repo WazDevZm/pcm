@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HavenLockup, PcmEndorsement, PcmShield } from '@/components/brand';
+import { PcmEndorsement, PcmWordmark } from '@/components/brand';
 import { LinearGradientOverlay } from '@/components/overlay';
 import { Button, Card, IconTile, Ionicons, SectionHeader, Txt, type IconName } from '@/components/ui';
 import { HERO_IMAGES } from '@/data/images';
@@ -43,7 +43,7 @@ const JOURNEY = [
 
 const FAQS = [
   {
-    q: 'What does The Haven offer?',
+    q: 'What does CBU SDA PCM offer?',
     a: 'Sabbath worship, Bible studies, prayer ministry, evangelism training, counseling, and five ministry bands: Bible Study, Welfare, Health, Witnessing and Publicity.',
   },
   { q: 'How do I join?', a: 'Come to any weekly gathering, or open a band in the Bands tab and tap "Join this band".' },
@@ -90,9 +90,7 @@ export default function HomeScreen() {
         <HeroSlider />
         <View style={[styles.heroTop, { paddingTop: insets.top + space.sm }]}>
           <View style={styles.brandRow}>
-            <HavenLockup size={20} tone="white" />
-            <View style={styles.brandDivider} />
-            <PcmShield height={34} />
+            <PcmWordmark size={20} tone="white" />
           </View>
           <Pressable
             onPress={() => router.push(profile ? '/account' : '/login')}
@@ -107,7 +105,7 @@ export default function HomeScreen() {
             {profile ? `Welcome back, ${profile.name.split(' ')[0]}` : BRAND.tagline}
           </Txt>
           <Txt style={styles.heroTitle}>
-            Find your place at <Txt style={[styles.heroTitle, styles.heroAccent]}>The Haven</Txt>
+            Find your place at <Txt style={[styles.heroTitle, styles.heroAccent]}>CBU SDA PCM</Txt>
           </Txt>
           <Txt color="rgba(255,255,255,0.82)" style={{ fontSize: 16, lineHeight: 24, marginTop: space.md }}>
             A shelter on campus for worship, Bible study, real friendship and service that carries Christ&apos;s light
@@ -153,7 +151,7 @@ export default function HomeScreen() {
       {/* What's on — posters */}
       <View style={[styles.section, { backgroundColor: colors.dark, paddingVertical: space.xxl }]}>
         <View style={{ paddingHorizontal: space.lg }}>
-          <SectionHeader eyebrow="What's on" title="Every week at The Haven" dark action={{ label: 'Posters', href: '/posters' }} />
+          <SectionHeader eyebrow="What's on" title="Every week at CBU SDA PCM" dark action={{ label: 'Posters', href: '/posters' }} />
         </View>
         <ScrollView
           horizontal
@@ -239,7 +237,7 @@ export default function HomeScreen() {
           <Txt color="rgba(255,255,255,0.8)" center>
             New to faith or growing deeper — there&apos;s a place for you here.
           </Txt>
-          <Button label={profile ? 'Your account' : 'Sign in with Google'} variant="gold" href={profile ? '/account' : '/login'} style={{ alignSelf: 'stretch', marginTop: space.sm }} />
+          <Button label={profile ? 'Your account' : 'Sign in'} variant="gold" href={profile ? '/account' : '/login'} style={{ alignSelf: 'stretch', marginTop: space.sm }} />
         </View>
       </View>
 
@@ -273,7 +271,6 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  brandDivider: { width: StyleSheet.hairlineWidth * 2, height: 28, backgroundColor: 'rgba(255,255,255,0.3)' },
   heroTop: {
     position: 'absolute',
     left: 0,

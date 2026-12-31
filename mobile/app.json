@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "The Haven",
-    "slug": "the-haven",
+    "name": "CBU SDA PCM",
+    "slug": "cbu-sda-pcm",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "thehaven",
+    "scheme": "cbupcm",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "org.thehaven.app",
+      "bundleIdentifier": "org.cbupcm.app",
       "supportsTablet": true
     },
     "android": {
-      "package": "org.thehaven.app",
+      "package": "org.cbupcm.app",
       "adaptiveIcon": {
         "backgroundColor": "#0f2d6e",
         "foregroundImage": "./assets/images/adaptive-icon.png"
@@ -31,7 +31,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "The Haven uses your photos so leaders can add pictures to the gallery, posts and band pages."
+          "photosPermission": "CBU SDA PCM uses your photos so leaders can add pictures to the gallery, posts and band pages."
         }
       ],
       [

@@ -1,6 +1,6 @@
--- The Haven: full database setup (web + mobile share this backend)
+-- CBU SDA PCM: full database setup (web + mobile share this backend)
 -- Paste into Supabase → SQL Editor → New query → Run. For a NEW, empty project only.
--- Generated from schema.sql + migrations/002–004 + seed-bands.sql — edit those files, not this one.
+-- Generated from schema.sql + migrations/002–004 + seed-bands.sql + migrations/006–010 — edit those files, not this one.
 
 
 -- ════════════════ schema.sql ════════════════
@@ -443,9 +443,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 
 
--- ════════════════ migrations/003_the_haven_app.sql ════════════════
+-- ════════════════ migrations/003_mobile_app.sql ════════════════
 
--- The Haven mobile app: Google sign-in profiles, security hardening, orders, storage
+-- CBU SDA PCM mobile app: sign-in profiles, security hardening, orders, storage
 -- Run after schema.sql and 002_bands_extension.sql
 
 -- ───────────────────────── Role helpers ─────────────────────────
@@ -468,7 +468,7 @@ $$;
 -- ───────────────────────── Profiles ─────────────────────────
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR;
 
--- Create a profile for every new auth user (email or Google). Role is always 'student'.
+-- Create a profile for every new auth user. Role is always 'student'.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -654,8 +654,8 @@ CREATE POLICY "Leaders delete media" ON storage.objects
 
 -- ════════════════ migrations/004_band_admin_access.sql ════════════════
 
--- Band admin access for The Haven app
--- Run after 003_the_haven_app.sql
+-- Band admin access for the CBU SDA PCM app
+-- Run after 003_mobile_app.sql
 -- Band admins and band leaders (who may be students) can see and remove the members of the bands they manage.
 
 CREATE OR REPLACE FUNCTION public.manages_band(band UUID)
@@ -737,8 +737,8 @@ INSERT INTO public.committees (
   'Pastoral Care & Student Support', 'Sundays, 1:00 PM', 'Fellowship Hall',
   'To reflect Christ''s compassion by meeting tangible needs and walking alongside students.',
   'Coordinate welfare visits, manage care fund requests, and organize care packages.',
-  'Speak with the welfare leader after Sabbath service or message us in The Haven app.',
-  'Welfare needs can be submitted confidentially through the prayer request screen in The Haven app.',
+  'Speak with the welfare leader after Sabbath service or message us on our website.',
+  'Welfare needs can be submitted confidentially through the prayer request page on our website.',
   'Coordinator TBD', 'Welfare Band Leader', 'Academic Year 2025–2026',
   NULL, NULL, NULL,
   true, 3,
@@ -774,3 +774,458 @@ ON CONFLICT (slug) DO NOTHING;
 
 -- Bundled app photos for any band without a hero image
 UPDATE public.committees SET hero_image_url = 'local:kcm_0549' WHERE is_band AND hero_image_url IS NULL;
+
+
+
+-- ════════════════ migrations/006_leadership_and_publicity.sql ════════════════
+
+-- Leadership offices, Publicity Committee content access, and new bands
+-- Run after 005_fix_policy_recursion.sql. Safe to run more than once.
+
+-- ───────────────────────── Leadership offices ─────────────────────────
+-- Developer, Chairperson and Vice Chairperson are admins with a named office.
+-- The app keeps working off `role`; the website shows each office its own panel.
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS office VARCHAR;
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_office_check;
+ALTER TABLE public.users ADD CONSTRAINT users_office_check
+  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson'));
+
+-- Only admins may change roles or offices. auth.uid() is NULL in the SQL editor, which lets you set the first admin.
+CREATE OR REPLACE FUNCTION public.guard_role_change()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF (NEW.role IS DISTINCT FROM OLD.role OR NEW.office IS DISTINCT FROM OLD.office)
+     AND auth.uid() IS NOT NULL AND NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Only admins can change roles or offices';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- ───────────────────────── Publicity Committee ─────────────────────────
+-- The Publicity Committee runs what the website and app show: posts, events, gallery, resources and media.
+CREATE OR REPLACE FUNCTION public.is_publicity_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.is_leader()
+    OR EXISTS (
+      SELECT 1 FROM public.band_admins ba
+      JOIN public.committees c ON c.id = ba.committee_id
+      WHERE ba.user_id = auth.uid() AND c.slug = 'publicity-committee'
+    )
+    OR EXISTS (SELECT 1 FROM public.committees WHERE slug = 'publicity-committee' AND leader_id = auth.uid())
+$$;
+
+DROP POLICY IF EXISTS "Publicity manages posts" ON public.posts;
+CREATE POLICY "Publicity manages posts" ON public.posts
+  FOR ALL USING (public.is_publicity_admin()) WITH CHECK (public.is_publicity_admin());
+
+DROP POLICY IF EXISTS "Publicity manages events" ON public.events;
+CREATE POLICY "Publicity manages events" ON public.events
+  FOR ALL USING (public.is_publicity_admin()) WITH CHECK (public.is_publicity_admin());
+
+DROP POLICY IF EXISTS "Publicity manages gallery" ON public.gallery_items;
+CREATE POLICY "Publicity manages gallery" ON public.gallery_items
+  FOR ALL USING (public.is_publicity_admin()) WITH CHECK (public.is_publicity_admin());
+
+DROP POLICY IF EXISTS "Publicity manages resources" ON public.resources;
+CREATE POLICY "Publicity manages resources" ON public.resources
+  FOR ALL USING (public.is_publicity_admin()) WITH CHECK (public.is_publicity_admin());
+
+DROP POLICY IF EXISTS "Publicity uploads media" ON storage.objects;
+CREATE POLICY "Publicity uploads media" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media' AND public.is_publicity_admin());
+DROP POLICY IF EXISTS "Publicity deletes media" ON storage.objects;
+CREATE POLICY "Publicity deletes media" ON storage.objects
+  FOR DELETE TO authenticated USING (bucket_id = 'media' AND public.is_publicity_admin());
+
+-- Band managers upload their band's photos (announcements, band header)
+DROP POLICY IF EXISTS "Band admins upload media" ON storage.objects;
+CREATE POLICY "Band admins upload media" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (
+    bucket_id = 'media' AND EXISTS (SELECT 1 FROM public.band_admins WHERE user_id = auth.uid())
+  );
+
+-- ───────────────────────── New bands & committees ─────────────────────────
+INSERT INTO public.committees (
+  name, slug, description, focus_area, meeting_time, meeting_location,
+  mission, responsibilities, how_to_join, important_info,
+  leader_name, leader_position, leader_tenure,
+  is_band, sort_order, activities, hero_image_url
+) VALUES
+(
+  'Stu-MM', 'stu-mm',
+  'Stu-MM, the Student Missionary Movement, trains and sends students to share Christ on campus and in the communities around it.',
+  'Missions & Evangelism', 'Sundays, 2:00 PM', 'Ministry Center',
+  'To raise a generation of students who live as missionaries wherever God places them.',
+  'Plan mission trips and outreach weekends, train student missionaries and follow up new believers.',
+  'Come to a Sunday meeting or talk to the Stu-MM leader after Sabbath worship.',
+  NULL,
+  'Coordinator TBD', 'Stu-MM Leader', 'Academic Year 2026–2027',
+  true, 6, ARRAY['Mission trips', 'Community outreach', 'Missionary training', 'Follow-up visits'], 'local:kcm_0799'
+),
+(
+  'Creativity & Arts Band', 'creativity-arts-band',
+  'The Creativity & Arts Band uses music, drama, poetry and visual art to tell the gospel story in fresh ways.',
+  'Music, Drama & Creative Arts', 'Fridays, 4:00 PM', 'Music Room',
+  'To glorify God with every creative gift and bring the gospel to life on stage and screen.',
+  'Prepare special music, skits and spoken word for worship and events, and design artwork for programs.',
+  'Bring your gift, whether singing, acting, writing or drawing, to any Friday rehearsal.',
+  NULL,
+  'Coordinator TBD', 'Creativity & Arts Band Leader', 'Academic Year 2026–2027',
+  true, 7, ARRAY['Special music', 'Drama & skits', 'Spoken word', 'Artwork & design'], 'local:kcm_0681'
+),
+(
+  'Education Committee', 'education-committee',
+  'The Education Committee supports students academically with study groups, tutoring and seminars on faith and learning.',
+  'Academic Support & Mentorship', 'Tuesdays, 5:00 PM', 'Ministry Center – Room B',
+  'To help every student excel in their studies as an act of worship.',
+  'Run study groups and peer tutoring, organise academic seminars and connect students with mentors.',
+  'Sign up for a study group or volunteer as a tutor at any Tuesday meeting.',
+  NULL,
+  'Coordinator TBD', 'Education Committee Chair', 'Academic Year 2026–2027',
+  true, 8, ARRAY['Study groups', 'Peer tutoring', 'Academic seminars', 'Mentorship'], 'local:kcm_0729'
+),
+(
+  'Catering Committee', 'catering-committee',
+  'The Catering Committee prepares and serves meals for fellowship lunches, retreats and ministry events.',
+  'Hospitality & Fellowship Meals', 'Thursdays, 4:00 PM', 'Fellowship Hall',
+  'To show Christ''s love through the ministry of hospitality.',
+  'Plan menus and budgets, prepare and serve food at events and keep the kitchen running smoothly.',
+  'Join the team at a Thursday meeting. No cooking experience needed.',
+  'Food requests for events should reach the committee at least one week ahead.',
+  'Coordinator TBD', 'Catering Committee Chair', 'Academic Year 2026–2027',
+  true, 9, ARRAY['Fellowship lunches', 'Event catering', 'Retreat meals', 'Menu planning'], 'local:kcm_0741'
+)
+ON CONFLICT (slug) DO NOTHING;
+
+
+-- ════════════════ migrations/007_member_directory.sql ════════════════
+
+-- Member registration and the member directory
+-- Run after 006_leadership_and_publicity.sql. Safe to run more than once.
+
+-- Kept apart from public.users because band heads can read their members' users rows;
+-- room numbers and church details are for the member, leaders and admins only.
+CREATE TABLE IF NOT EXISTS public.member_profiles (
+  user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+  student_number VARCHAR(30) NOT NULL CHECK (length(trim(student_number)) >= 4),
+  gender VARCHAR NOT NULL CHECK (gender IN ('female', 'male')),
+  school VARCHAR(120) NOT NULL CHECK (length(trim(school)) > 0),
+  programme VARCHAR(160) NOT NULL CHECK (length(trim(programme)) > 0),
+  year_of_study SMALLINT NOT NULL CHECK (year_of_study BETWEEN 1 AND 5),
+  residence_type VARCHAR NOT NULL CHECK (residence_type IN ('campus', 'boarding_house', 'home')),
+  residence_name VARCHAR(120),
+  room_number VARCHAR(30),
+  church_status VARCHAR CHECK (church_status IN ('baptised', 'not_baptised', 'visitor')),
+  home_church VARCHAR(120),
+  band_interests TEXT[] NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS member_profiles_student_number_key
+  ON public.member_profiles (lower(trim(student_number)));
+
+ALTER TABLE public.member_profiles ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.member_profiles FROM anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.member_profiles TO authenticated;
+
+DROP POLICY IF EXISTS "Members see their own details, leaders see all" ON public.member_profiles;
+CREATE POLICY "Members see their own details, leaders see all" ON public.member_profiles
+  FOR SELECT TO authenticated USING (user_id = auth.uid() OR public.is_leader());
+DROP POLICY IF EXISTS "Members add their own details" ON public.member_profiles;
+CREATE POLICY "Members add their own details" ON public.member_profiles
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Members update their own details" ON public.member_profiles;
+CREATE POLICY "Members update their own details" ON public.member_profiles
+  FOR UPDATE TO authenticated USING (user_id = auth.uid() OR public.is_admin())
+  WITH CHECK (user_id = auth.uid() OR public.is_admin());
+DROP POLICY IF EXISTS "Admins remove member details" ON public.member_profiles;
+CREATE POLICY "Admins remove member details" ON public.member_profiles
+  FOR DELETE TO authenticated USING (public.is_admin());
+
+CREATE OR REPLACE FUNCTION public.touch_member_profile()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS member_profiles_touch ON public.member_profiles;
+CREATE TRIGGER member_profiles_touch BEFORE UPDATE ON public.member_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.touch_member_profile();
+
+-- New accounts: profile row as before, plus the details from the website's registration form.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  m jsonb := NEW.raw_user_meta_data -> 'member';
+BEGIN
+  INSERT INTO public.users (id, email, name, role, phone, avatar_url)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    coalesce(
+      NEW.raw_user_meta_data ->> 'full_name',
+      NEW.raw_user_meta_data ->> 'name',
+      split_part(NEW.email, '@', 1)
+    ),
+    'student',
+    NEW.raw_user_meta_data ->> 'phone',
+    NEW.raw_user_meta_data ->> 'avatar_url'
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  IF jsonb_typeof(m) = 'object' THEN
+    -- Bad or duplicate details must not block the account; the dashboard asks for them again
+    BEGIN
+      INSERT INTO public.member_profiles (
+        user_id, student_number, gender, school, programme, year_of_study,
+        residence_type, residence_name, room_number, church_status, home_church, band_interests
+      ) VALUES (
+        NEW.id, m ->> 'student_number', m ->> 'gender', m ->> 'school', m ->> 'programme', (m ->> 'year_of_study')::smallint,
+        m ->> 'residence_type', m ->> 'residence_name', m ->> 'room_number', m ->> 'church_status', m ->> 'home_church',
+        ARRAY(SELECT jsonb_array_elements_text(coalesce(m -> 'band_interests', '[]'::jsonb)))
+      );
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'Member details not saved for %: %', NEW.id, SQLERRM;
+    END;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+-- ════════════════ migrations/008_merch_store.sql ════════════════
+
+-- Entrepreneurship Committee and the merch store it runs
+-- Run after 007_member_directory.sql. Safe to run more than once.
+
+INSERT INTO public.committees (
+  name, slug, description, focus_area, meeting_time, meeting_location,
+  mission, responsibilities, how_to_join,
+  leader_name, leader_position, leader_tenure,
+  is_band, sort_order, activities, hero_image_url
+) VALUES (
+  'Entrepreneurship Committee', 'entrepreneurship-committee',
+  'The Entrepreneurship Committee runs the PCM merch store and helps students turn ideas and skills into small businesses.',
+  'Business & Merch Store', 'To be announced', 'To be announced',
+  'To use business skills to serve God, support the ministry and equip students for work.',
+  'Choose, price and photograph merch, keep the online store up to date and hand over orders on campus.',
+  'Choose “Join this band” on this page or talk to a PCM leader after Sabbath worship.',
+  'Coordinator TBD', 'Entrepreneurship Committee Chair', 'Academic Year 2026–2027',
+  true, 10, ARRAY['PCM merch store', 'Product design', 'Orders & collection', 'Student business ideas'], 'local:kcm_0549'
+) ON CONFLICT (slug) DO NOTHING;
+
+-- Leaders, admins and the committee's own heads
+CREATE OR REPLACE FUNCTION public.manages_store()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT public.is_leader()
+    OR EXISTS (
+      SELECT 1 FROM public.band_admins ba
+      JOIN public.committees c ON c.id = ba.committee_id
+      WHERE ba.user_id = auth.uid() AND c.slug = 'entrepreneurship-committee'
+    )
+    OR EXISTS (SELECT 1 FROM public.committees WHERE slug = 'entrepreneurship-committee' AND leader_id = auth.uid())
+$$;
+
+-- ───────────────────────── Products ─────────────────────────
+CREATE TABLE IF NOT EXISTS public.merch_products (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug VARCHAR(120) NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name VARCHAR(120) NOT NULL CHECK (length(trim(name)) > 0),
+  description VARCHAR(300) NOT NULL DEFAULT '',
+  long_description TEXT,
+  category VARCHAR NOT NULL CHECK (category IN ('apparel', 'drinkware', 'stationery', 'accessories', 'bags', 'gifts')),
+  price_zmw NUMERIC(10,2) NOT NULL CHECK (price_zmw >= 0),
+  compare_at_price_zmw NUMERIC(10,2) CHECK (compare_at_price_zmw > price_zmw),
+  images TEXT[] NOT NULL DEFAULT '{}',
+  sizes TEXT[] NOT NULL DEFAULT '{}',
+  colors JSONB NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(colors) = 'array'),
+  badge VARCHAR(30),
+  in_stock BOOLEAN NOT NULL DEFAULT true,
+  featured BOOLEAN NOT NULL DEFAULT false,
+  published BOOLEAN NOT NULL DEFAULT true,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE public.merch_products ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.merch_products TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.merch_products TO authenticated;
+
+DROP POLICY IF EXISTS "Anyone sees published products" ON public.merch_products;
+CREATE POLICY "Anyone sees published products" ON public.merch_products
+  FOR SELECT USING (published OR public.manages_store());
+DROP POLICY IF EXISTS "Store managers manage products" ON public.merch_products;
+CREATE POLICY "Store managers manage products" ON public.merch_products
+  FOR ALL TO authenticated USING (public.manages_store()) WITH CHECK (public.manages_store());
+
+DROP TRIGGER IF EXISTS merch_products_touch ON public.merch_products;
+CREATE TRIGGER merch_products_touch BEFORE UPDATE ON public.merch_products
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- ───────────────────────── Orders and photos ─────────────────────────
+DROP POLICY IF EXISTS "Store managers view orders" ON public.orders;
+CREATE POLICY "Store managers view orders" ON public.orders
+  FOR SELECT TO authenticated USING (public.manages_store());
+DROP POLICY IF EXISTS "Store managers update orders" ON public.orders;
+CREATE POLICY "Store managers update orders" ON public.orders
+  FOR UPDATE TO authenticated USING (public.manages_store()) WITH CHECK (public.manages_store());
+
+DROP POLICY IF EXISTS "Store managers upload product photos" ON storage.objects;
+CREATE POLICY "Store managers upload product photos" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media' AND name LIKE 'merch/%' AND public.manages_store());
+DROP POLICY IF EXISTS "Store managers delete product photos" ON storage.objects;
+CREATE POLICY "Store managers delete product photos" ON storage.objects
+  FOR DELETE TO authenticated USING (bucket_id = 'media' AND name LIKE 'merch/%' AND public.manages_store());
+
+-- ───────────────────────── Starting catalogue ─────────────────────────
+-- Added only while the table is empty, so running this again never brings back a deleted product.
+INSERT INTO public.merch_products (
+  slug, name, description, long_description, category, price_zmw, compare_at_price_zmw,
+  images, sizes, colors, badge, in_stock, featured, sort_order
+)
+SELECT * FROM (VALUES
+  ('pcm-classic-tee', 'PCM Classic T-Shirt', 'Soft cotton tee with embroidered PCM logo. Everyday campus wear.', 'Our ministry tee is made from breathable cotton with a durable PCM logo print. Perfect for Sabbath, Bible study, and casual campus days. Machine washable.', 'apparel', 250, 300, ARRAY['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['XS', 'S', 'M', 'L', 'XL', 'XXL'], '[{"id":"navy","name":"Navy Blue","hex":"#0f2d6e"},{"id":"white","name":"White","hex":"#f8fafc"},{"id":"black","name":"Black","hex":"#0B0F12"},{"id":"maroon","name":"Maroon","hex":"#7f1d1d"}]'::jsonb, 'New', true, true, 1),
+  ('pcm-hoodie', 'PCM Hoodie', 'Fleece-lined hoodie with front logo and kangaroo pocket.', 'Stay warm on cool Kitwe evenings with our premium hoodie. Features ribbed cuffs, adjustable drawstring, and bold PCM branding.', 'apparel', 450, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['S', 'M', 'L', 'XL', 'XXL'], '[{"id":"navy","name":"Navy","hex":"#0f2d6e"},{"id":"black","name":"Black","hex":"#0B0F12"}]'::jsonb, NULL, true, true, 2),
+  ('pcm-polo-shirt', 'PCM Polo Shirt', 'Smart polo for outreach events and formal ministry occasions.', NULL, 'apparel', 320, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1671438118097-479e63198629?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['XS', 'S', 'M', 'L', 'XL', 'XXL'], '[{"id":"navy","name":"Navy","hex":"#0f2d6e"},{"id":"white","name":"White","hex":"#f8fafc"}]'::jsonb, NULL, true, false, 3),
+  ('pcm-cap', 'PCM Embroidered Cap', 'Adjustable cap with embroidered logo. One size.', NULL, 'apparel', 180, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['One Size'], '[{"id":"navy","name":"Navy","hex":"#0f2d6e"},{"id":"black","name":"Black","hex":"#0B0F12"}]'::jsonb, NULL, true, false, 4),
+  ('pcm-crew-sweatshirt', 'PCM Crew Sweatshirt', 'Mid-weight crew neck sweatshirt for cool season ministry.', NULL, 'apparel', 380, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['S', 'M', 'L', 'XL', 'XXL'], '[]'::jsonb, NULL, true, false, 5),
+  ('branded-water-bottle', 'Insulated Water Bottle', '750ml stainless bottle with PCM logo. Keeps drinks cold for hours.', NULL, 'drinkware', 145, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, true, 6),
+  ('pcm-travel-mug', 'PCM Travel Mug', 'Ceramic-lined travel mug with spill-resistant lid.', NULL, 'drinkware', 165, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 7),
+  ('canvas-tote-bag', 'Canvas Tote Bag', 'Heavy-duty tote for books, Bibles, and outreach materials.', NULL, 'bags', 150, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1544816155-12df9643f363?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, true, 8),
+  ('drawstring-gym-bag', 'Drawstring Sport Bag', 'Lightweight bag for events, sports ministry, and giveaways.', NULL, 'bags', 95, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 9),
+  ('branded-pen-set', 'Branded Pen Set (3-pack)', 'Smooth-writing ballpoints with PCM logo barrel.', NULL, 'stationery', 45, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 10),
+  ('ministry-notebook', 'Ministry Notebook A5', 'Lined 160-page notebook with matte PCM cover.', NULL, 'stationery', 85, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 11),
+  ('prayer-journal', 'Prayer & Study Journal', 'Guided sections for prayers, sermon notes, and reflections.', NULL, 'stationery', 120, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1517842645767-c639042777db?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 12),
+  ('sticker-pack', 'PCM Sticker Pack', '12 vinyl stickers — logos, verses, and campus ministry themes.', NULL, 'gifts', 35, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1758548556741-3aafad028b25?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['One Size'], '[]'::jsonb, NULL, true, false, 13),
+  ('silicone-wristbands', 'Silicone Wristbands (5-pack)', 'Embossed PCM motto wristbands for outreach tables.', NULL, 'accessories', 40, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1671580704761-0158e63e9a99?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 14),
+  ('pcm-lanyard', 'PCM Lanyard + Card Holder', 'Breakaway lanyard with clear ID pouch. Event staff essential.', NULL, 'accessories', 55, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1783120947325-56ae2d32b98e?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 15),
+  ('enamel-pin-badge', 'Enamel Pin Badge', 'Collectible enamel pin with PCM crest design.', NULL, 'gifts', 65, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1608147152875-b0eb0c53d491?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, true, false, 16),
+  ('ministry-scarf', 'Ministry Scarf', 'Soft woven scarf with subtle PCM stripe. Limited winter stock.', NULL, 'apparel', 220, 280, ARRAY['https://images.unsplash.com/photo-1609803384069-19f3e5a70e75?w=1000&h=1000&fit=crop&q=75&fm=jpg'], ARRAY['One Size'], '[]'::jsonb, NULL, true, false, 17),
+  ('branded-usb-drive', 'Branded USB Drive (32GB)', 'Pre-loaded with PCM resources, sermons folder, and event media kit.', NULL, 'gifts', 175, NULL::numeric, ARRAY['https://images.unsplash.com/photo-1551818014-7c8ace9c1b5c?w=1000&h=1000&fit=crop&q=75&fm=jpg'], '{}'::text[], '[]'::jsonb, NULL, false, false, 18)
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM public.merch_products);
+
+
+-- ════════════════ migrations/009_api_access.sql ════════════════
+
+-- Table access for the website and app
+-- Run after 008_merch_store.sql. Safe to run more than once.
+--
+-- Newer Supabase projects no longer give the API roles access to new tables, so without this every
+-- query fails with "permission denied". Row-level security still decides which rows each person sees.
+
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
+REVOKE TRUNCATE, TRIGGER, REFERENCES ON ALL TABLES IN SCHEMA public FROM authenticated;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+
+-- Visitors who are not signed in: read public content, send the public forms
+GRANT SELECT ON public.committees, public.band_announcements, public.band_admins, public.events,
+  public.posts, public.gallery_items, public.resources, public.merch_products TO anon;
+GRANT INSERT ON public.contact_submissions, public.prayer_requests, public.counseling_requests, public.donations TO anon;
+-- The rules on the tables above look up roles in public.users. Row-level security shows visitors no rows from it.
+GRANT SELECT (id, name, email, role) ON public.users TO anon;
+
+NOTIFY pgrst, 'reload schema';
+
+
+-- ════════════════ migrations/010_merch_calls.sql ════════════════
+
+-- Merch order calls: the Entrepreneurship Committee opens a call (e.g. "2027 PCM hoodie"),
+-- people register their size, colour and quantity on the website, and the team orders from the totals.
+-- Run after 009_api_access.sql. Safe to run more than once.
+
+CREATE TABLE IF NOT EXISTS public.merch_calls (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title VARCHAR(120) NOT NULL CHECK (length(trim(title)) > 0),
+  description VARCHAR(600) NOT NULL DEFAULT '',
+  price_zmw NUMERIC(10,2) NOT NULL CHECK (price_zmw >= 0),
+  image_url TEXT,
+  sizes TEXT[] NOT NULL DEFAULT '{}',
+  colors JSONB NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(colors) = 'array'),
+  is_open BOOLEAN NOT NULL DEFAULT true,
+  closes_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.merch_call_orders (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  call_id UUID NOT NULL REFERENCES public.merch_calls(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
+  name VARCHAR(120) NOT NULL CHECK (length(trim(name)) > 1),
+  phone VARCHAR(30) NOT NULL CHECK (length(regexp_replace(phone, '\D', '', 'g')) >= 9),
+  size VARCHAR(20),
+  color VARCHAR(40),
+  quantity SMALLINT NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 20),
+  note VARCHAR(300),
+  unit_price_zmw NUMERIC(10,2) NOT NULL DEFAULT 0,
+  status VARCHAR NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'collected', 'cancelled')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS merch_call_orders_call_idx ON public.merch_call_orders (call_id, created_at);
+CREATE INDEX IF NOT EXISTS merch_call_orders_user_idx ON public.merch_call_orders (user_id);
+
+DROP TRIGGER IF EXISTS merch_calls_touch ON public.merch_calls;
+CREATE TRIGGER merch_calls_touch BEFORE UPDATE ON public.merch_calls
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- The call decides the price and what can be chosen, never the visitor's browser
+CREATE OR REPLACE FUNCTION public.check_merch_call_order()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  c public.merch_calls;
+BEGIN
+  SELECT * INTO c FROM public.merch_calls WHERE id = NEW.call_id;
+  IF c.id IS NULL OR NOT c.is_open OR c.closes_at <= now() THEN
+    RAISE EXCEPTION 'This order call is closed.';
+  END IF;
+  IF cardinality(c.sizes) = 0 THEN NEW.size := NULL;
+  ELSIF NEW.size IS NULL OR NOT NEW.size = ANY (c.sizes) THEN RAISE EXCEPTION 'Choose one of the listed sizes.';
+  END IF;
+  IF jsonb_array_length(c.colors) = 0 THEN NEW.color := NULL;
+  ELSIF NEW.color IS NULL OR NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c.colors) x WHERE x ->> 'name' = NEW.color) THEN
+    RAISE EXCEPTION 'Choose one of the listed colours.';
+  END IF;
+  NEW.user_id := auth.uid();
+  NEW.unit_price_zmw := c.price_zmw;
+  NEW.status := 'pending';
+  NEW.created_at := now();
+  RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS merch_call_orders_check ON public.merch_call_orders;
+CREATE TRIGGER merch_call_orders_check BEFORE INSERT ON public.merch_call_orders
+  FOR EACH ROW EXECUTE FUNCTION public.check_merch_call_order();
+
+ALTER TABLE public.merch_calls ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.merch_call_orders ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.merch_calls, public.merch_call_orders FROM anon, authenticated;
+GRANT SELECT ON public.merch_calls TO anon;
+GRANT INSERT ON public.merch_call_orders TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.merch_calls, public.merch_call_orders TO authenticated;
+GRANT ALL ON public.merch_calls, public.merch_call_orders TO service_role;
+
+DROP POLICY IF EXISTS "Anyone sees order calls" ON public.merch_calls;
+CREATE POLICY "Anyone sees order calls" ON public.merch_calls FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Store managers manage order calls" ON public.merch_calls;
+CREATE POLICY "Store managers manage order calls" ON public.merch_calls
+  FOR ALL TO authenticated USING (public.manages_store()) WITH CHECK (public.manages_store());
+
+DROP POLICY IF EXISTS "Anyone can register for merch" ON public.merch_call_orders;
+CREATE POLICY "Anyone can register for merch" ON public.merch_call_orders FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Own registrations or store managers" ON public.merch_call_orders;
+CREATE POLICY "Own registrations or store managers" ON public.merch_call_orders
+  FOR SELECT TO authenticated USING (user_id = auth.uid() OR public.manages_store());
+DROP POLICY IF EXISTS "Store managers update registrations" ON public.merch_call_orders;
+CREATE POLICY "Store managers update registrations" ON public.merch_call_orders
+  FOR UPDATE TO authenticated USING (public.manages_store()) WITH CHECK (public.manages_store());
+DROP POLICY IF EXISTS "Store managers delete registrations" ON public.merch_call_orders;
+CREATE POLICY "Store managers delete registrations" ON public.merch_call_orders
+  FOR DELETE TO authenticated USING (public.manages_store());
+
+NOTIFY pgrst, 'reload schema';

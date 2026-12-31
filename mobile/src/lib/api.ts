@@ -12,7 +12,7 @@ import type {
   EventCategory,
   GalleryCategory,
   GalleryItem,
-  HavenEvent,
+  PcmEvent,
   Order,
   OrderItem,
   OrderStatus,
@@ -114,22 +114,22 @@ export async function deletePost(id: string) {
 // ───────────────────────── Events ─────────────────────────
 
 export async function getEvents(opts: { upcoming?: boolean; category?: EventCategory; committeeId?: string } = {}) {
-  if (!isSupabaseConfigured) return [] as HavenEvent[];
+  if (!isSupabaseConfigured) return [] as PcmEvent[];
   let q = supabase.from('events').select('*').order('date', { ascending: true });
   if (opts.upcoming) q = q.gte('date', new Date(Date.now() - 6 * 3600_000).toISOString());
   if (opts.category) q = q.eq('category', opts.category);
   if (opts.committeeId) q = q.eq('committee_id', opts.committeeId);
-  return unwrap(await q) as HavenEvent[];
+  return unwrap(await q) as PcmEvent[];
 }
 
-export async function getEvent(id: string): Promise<HavenEvent | null> {
+export async function getEvent(id: string): Promise<PcmEvent | null> {
   requireBackend();
   const { data, error } = await supabase.from('events').select('*').eq('id', id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data as HavenEvent | null;
+  return data as PcmEvent | null;
 }
 
-export type EventInput = Pick<HavenEvent, 'title' | 'description' | 'date' | 'location' | 'category'> & {
+export type EventInput = Pick<PcmEvent, 'title' | 'description' | 'date' | 'location' | 'category'> & {
   end_date?: string | null;
   max_attendees?: number | null;
   image_url?: string | null;
@@ -138,12 +138,12 @@ export type EventInput = Pick<HavenEvent, 'title' | 'description' | 'date' | 'lo
 
 export async function createEvent(input: EventInput, userId: string) {
   requireBackend();
-  return unwrap(await supabase.from('events').insert({ ...input, created_by: userId }).select().single()) as HavenEvent;
+  return unwrap(await supabase.from('events').insert({ ...input, created_by: userId }).select().single()) as PcmEvent;
 }
 
 export async function updateEvent(id: string, input: Partial<EventInput>) {
   requireBackend();
-  return unwrap(await supabase.from('events').update(input).eq('id', id).select().single()) as HavenEvent;
+  return unwrap(await supabase.from('events').update(input).eq('id', id).select().single()) as PcmEvent;
 }
 
 export async function deleteEvent(id: string) {
@@ -173,14 +173,14 @@ export async function cancelEventRegistration(eventId: string, userId: string) {
   unwrap(await supabase.from('event_attendees').delete().eq('event_id', eventId).eq('user_id', userId));
 }
 
-export async function getMyEvents(userId: string): Promise<HavenEvent[]> {
+export async function getMyEvents(userId: string): Promise<PcmEvent[]> {
   if (!isSupabaseConfigured) return [];
   const rows = unwrap(
     await supabase.from('event_attendees').select('event:events(*)').eq('user_id', userId)
-  ) as unknown as { event: HavenEvent | null }[];
+  ) as unknown as { event: PcmEvent | null }[];
   return rows
     .map((r) => r.event)
-    .filter((e): e is HavenEvent => Boolean(e))
+    .filter((e): e is PcmEvent => Boolean(e))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

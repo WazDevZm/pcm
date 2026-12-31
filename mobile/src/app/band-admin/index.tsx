@@ -25,7 +25,7 @@ function MyBands({ profile }: { profile: Profile }) {
         <EmptyState
           icon="people-circle-outline"
           title="No bands to manage"
-          body="When a Haven admin makes you a band admin, your band appears here."
+          body="When a PCM admin makes you a band admin, your band appears here."
         />
       ) : data ? (
         <>

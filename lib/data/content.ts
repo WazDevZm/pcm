@@ -10,17 +10,11 @@ import type { Committee, Event, GalleryItem, Post, Resource } from '@/lib/supaba
 
 type Client = SupabaseClient | null
 
-function isConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  return Boolean(url && key && !url.includes('placeholder'))
-}
-
 async function readRows<T>(
   client: Client,
   run: (c: SupabaseClient) => PromiseLike<{ data: unknown; error: unknown }>
 ): Promise<T[] | null> {
-  if (!client || !isConfigured()) return null
+  if (!client) return null
   try {
     const { data, error } = await run(client)
     if (error || !Array.isArray(data) || data.length === 0) return null

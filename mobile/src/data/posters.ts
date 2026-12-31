@@ -2,7 +2,7 @@
 export const POSTERS = [
   {
     id: 'welcome',
-    title: 'Welcome to The Haven',
+    title: 'Welcome to CBU SDA PCM',
     caption: 'A place to belong — worship, Bible study, fellowship and service at the Copperbelt University.',
     image: require('@/assets/images/posters/01-welcome.png'),
   },
@@ -21,13 +21,13 @@ export const POSTERS = [
   {
     id: 'need-prayer',
     title: 'Need prayer?',
-    caption: 'Send a prayer request in The Haven app — named or anonymous.',
+    caption: 'Send a prayer request in the CBU SDA PCM app — named or anonymous.',
     image: require('@/assets/images/posters/04-need-prayer.png'),
   },
   {
     id: 'get-the-app',
     title: 'Your ministry, in your pocket',
-    caption: 'Events, bands, prayer, counseling and merch — sign in with Google.',
+    caption: 'Events, bands, prayer, counseling and merch — one account for app and web.',
     image: require('@/assets/images/posters/05-get-the-app.png'),
   },
 ] as const;

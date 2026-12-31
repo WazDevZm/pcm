@@ -1,30 +1,12 @@
-'use client'
-
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { AuthLayout } from '@/components/auth/AuthLayout'
 import { RegisterForm } from '@/components/auth/RegisterForm'
-import { SiteNav } from '@/components/layout/SiteNav'
+
+export const metadata = { title: 'Join | CBU SDA PCM' }
 
 export default function RegisterPage() {
-  const router = useRouter()
-
   return (
-    <div className="min-h-screen bg-[#0B0F12] text-white">
-      <SiteNav variant="minimal" />
-      <div className="max-w-md mx-auto px-6 py-16">
-        <RegisterForm onClose={() => router.push('/')} />
-        <p className="text-center text-white/50 text-sm mt-8">
-          Already have an account?{' '}
-          <Link href="/login" className="hover:text-white">
-            Sign in
-          </Link>
-        </p>
-        <p className="text-center text-white/50 text-sm mt-2">
-          <Link href="/" className="hover:text-white">
-            ← Back to home
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthLayout wide title="Join the family" subtitle="Tell us who you are so we can look out for you on campus.">
+      <RegisterForm />
+    </AuthLayout>
   )
 }

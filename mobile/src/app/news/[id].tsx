@@ -19,7 +19,7 @@ export default function PostScreen() {
     try {
       await Share.share({
         title: post.title,
-        message: `${post.title}\n\n${post.excerpt || post.content.slice(0, 280)}\n\n— The Haven`,
+        message: `${post.title}\n\n${post.excerpt || post.content.slice(0, 280)}\n\n— CBU SDA PCM`,
       });
     } catch {
       // Share sheet dismissed or unavailable
@@ -70,7 +70,7 @@ export default function PostScreen() {
         <Badge label={post.category} tone={post.category === 'testimony' ? 'gold' : 'navy'} />
         <Txt variant="h1">{post.title}</Txt>
         <Txt variant="small" color={colors.textMuted}>
-          {post.author?.name ?? 'The Haven team'} · {formatLongDate(post.published_at)}
+          {post.author?.name ?? 'The PCM team'} · {formatLongDate(post.published_at)}
         </Txt>
         <View style={styles.rule} />
         <Txt style={{ fontSize: 16, lineHeight: 26 }}>{post.content}</Txt>

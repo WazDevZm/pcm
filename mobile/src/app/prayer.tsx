@@ -176,7 +176,7 @@ export default function PrayerScreen() {
             <IconTile icon="shield-checkmark-outline" />
             <Txt variant="h3">Confidentiality</Txt>
             <Txt color={colors.textMuted}>
-              All prayer requests are kept strictly confidential and shared only with The Haven prayer team.
+              All prayer requests are kept strictly confidential and shared only with the PCM prayer team.
             </Txt>
           </Card>
 

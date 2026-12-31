@@ -1,16 +1,16 @@
-/** The Haven — single source of truth for brand copy */
+/** CBU SDA PCM — single source of truth for brand copy */
 export const BRAND = {
-  name: 'The Haven',
-  shortName: 'Haven',
+  name: 'CBU SDA PCM',
+  shortName: 'PCM',
   tagline: 'A place to belong',
   description:
-    'The Haven is a ministry of CBU PCM, The Copperbelt University Public Campus Ministries — a place for worship, Bible study, fellowship and service.',
-  /** Parent organisation — shown with the PCM shield (public/pcm-shield.png) */
-  ministry: 'The Copperbelt University Public Campus Ministries',
+    'The Copperbelt University SDA Public Campus Ministries (CBU SDA PCM): worship, Bible study, fellowship and service for every student.',
+  /** Full name — shown with the PCM shield (public/pcm-shield.png) */
+  ministry: 'The Copperbelt University SDA Public Campus Ministries',
   /** Short form for anything people see — the full name is too long next to other text */
-  ministryShort: 'CBU PCM',
+  ministryShort: 'CBU SDA PCM',
   location: 'Copperbelt University · Kitwe, Zambia',
-  email: 'hello@thehaven.org',
+  email: 'cbupcm@gmail.com',
 } as const
 
 /** Brand palette (matches lib/site-theme.ts) */
@@ -21,3 +21,10 @@ export const BRAND_COLORS = {
   light: '#fafbfc',
   gold: '#d9a441',
 } as const
+
+/** Leadership offices (public.users.office) */
+export const OFFICE_LABEL: Record<string, string> = {
+  developer: 'Developer',
+  chairperson: 'PCM Chairperson',
+  vice_chairperson: 'PCM Vice Chairperson',
+}

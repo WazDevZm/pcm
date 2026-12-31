@@ -1,22 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { FRONTEND_ONLY } from './config'
+import { SUPABASE_KEY, SUPABASE_URL, isSupabaseReady } from '@/utils/supabase/env'
 
+/** Signed-out client for public content, so those pages can be cached. See utils/supabase/server.ts for a signed-in one. */
 export function createServerSupabase(): SupabaseClient | null {
-  if (FRONTEND_ONLY) return null
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!url || !key || url.includes('placeholder')) {
-    return null
-  }
-
-  return createClient(url, key)
+  return isSupabaseConfigured() ? createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }) : null
 }
 
 export function isSupabaseConfigured(): boolean {
-  if (FRONTEND_ONLY) return false
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  return Boolean(url && key && !url.includes('placeholder'))
+  return !FRONTEND_ONLY && isSupabaseReady
 }

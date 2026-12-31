@@ -65,7 +65,7 @@ export default function BandsScreen() {
         <ListRow
           icon="git-network-outline"
           title="Committees & bands overview"
-          subtitle="Every ministry team at The Haven"
+          subtitle="Every ministry team at CBU SDA PCM"
           href="/committees"
         />
       </View>

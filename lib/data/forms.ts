@@ -43,7 +43,7 @@ export function friendlyError(err: unknown): string {
 export function generateOrderReference(): string {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '')
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase()
-  return `HVN-${date}-${rand}`
+  return `PCM-${date}-${rand}`
 }
 
 /** RLS: status must be 'active' and user_id null or the signed-in user */

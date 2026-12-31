@@ -59,7 +59,7 @@ export default function ContactScreen() {
         <OfflineNotice />
 
         {sent ? (
-          <SuccessPanel title="Message sent" body="Thanks for reaching out. A member of The Haven team will reply by email.">
+          <SuccessPanel title="Message sent" body="Thanks for reaching out. A member of the PCM team will reply by email.">
             <Button label="Send another message" variant="secondary" onPress={() => setSent(false)} />
           </SuccessPanel>
         ) : (
