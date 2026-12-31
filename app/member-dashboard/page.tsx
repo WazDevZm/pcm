@@ -226,7 +226,7 @@ export default function MemberDashboard() {
         )}
 
         <p className="pt-4 text-center text-sm text-muted-foreground">
-          Only you and PCM leaders can see your photo and details. <Link href="/support" className="font-semibold text-navy underline underline-offset-4">Need help?</Link>
+          Only you and PCM leaders can see your photo and details. <Link href="/#contact" className="font-semibold text-navy underline underline-offset-4">Need help?</Link>
         </p>
       </main>
     </div>

@@ -183,7 +183,7 @@ export default async function CommitteesPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button size="lg" className="px-8 font-semibold" asChild>
-                <Link href="/support">Contact Leadership</Link>
+                <Link href="/#contact">Contact Leadership</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <Link href="/bands">View All Bands</Link>
