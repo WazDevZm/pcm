@@ -14,6 +14,7 @@ const STORE = path.join(root, 'credentials.local.json')
 
 /** office → admin with a named office; band → band_admins row; panel → where they work */
 export const ACCOUNTS = [
+  { email: 'elder.chola@cbupcm.online', name: 'Elder Chola', title: 'PCM Elder', office: 'elder', panel: '/admin', group: 'Leadership' },
   { email: 'developer@cbupcm.online', name: 'PCM Developer', title: 'Developer', office: 'developer', panel: '/admin', group: 'Leadership' },
   { email: 'chairperson@cbupcm.online', name: 'PCM Chairperson', title: 'PCM Chairperson', office: 'chairperson', panel: '/admin', group: 'Leadership' },
   { email: 'vice.chairperson@cbupcm.online', name: 'PCM Vice Chairperson', title: 'PCM Vice Chairperson', office: 'vice_chairperson', panel: '/admin', group: 'Leadership' },

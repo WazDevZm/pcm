@@ -9,13 +9,14 @@ import { EmptyState, Notice, fieldClass } from '@/components/ui/kit'
 import { DEFAULT_BANDS } from '@/lib/bands-data'
 import { CBU_SCHOOLS, CHURCH_STATUS_LABEL, GENDER_LABEL, RESIDENCE_LABEL, YEARS_OF_STUDY } from '@/lib/cbu'
 import { listMembers, toCsv, type DirectoryMember } from '@/lib/data/members'
+import { download } from '@/lib/download'
 import { cn } from '@/lib/utils'
 
 const bandName = (slug: string) => DEFAULT_BANDS.find((b) => b.slug === slug)?.name ?? slug
 const room = (m: DirectoryMember) =>
   [m.residence_name || RESIDENCE_LABEL[m.residence_type], m.room_number && `Room ${m.room_number}`].filter(Boolean).join(', ')
 
-function download(members: DirectoryMember[]) {
+function downloadMembers(members: DirectoryMember[]) {
   const csv = toCsv(
     ['Name', 'Student number', 'Gender', 'Phone', 'Email', 'School', 'Programme', 'Year', 'Residence', 'Hostel or boarding house', 'Room', 'Church', 'Home church', 'Band interests', 'Registered'],
     members.map((m) => [
@@ -24,12 +25,7 @@ function download(members: DirectoryMember[]) {
       m.home_church, m.band_interests.map(bandName).join('; '), m.created_at.slice(0, 10),
     ])
   )
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `pcm-members-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  download(csv, `pcm-members-${new Date().toISOString().slice(0, 10)}.csv`)
 }
 
 export default function MemberDirectoryPage() {
@@ -68,7 +64,7 @@ export default function MemberDirectoryPage() {
         <Button asChild variant="gold">
           <Link href="/admin/members/new"><UserPlus /> Register a member</Link>
         </Button>
-        <Button variant="outline" onClick={() => download(members)} disabled={!members.length}>
+        <Button variant="outline" onClick={() => downloadMembers(members)} disabled={!members.length}>
           <Download /> Download {filtered ? 'these' : 'all'} (CSV)
         </Button>
         </>

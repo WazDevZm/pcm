@@ -7,7 +7,7 @@
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS office VARCHAR;
 ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_office_check;
 ALTER TABLE public.users ADD CONSTRAINT users_office_check
-  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson'));
+  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson', 'elder'));
 
 -- Only admins may change roles or offices. auth.uid() is NULL in the SQL editor, which lets you set the first admin.
 CREATE OR REPLACE FUNCTION public.guard_role_change()
