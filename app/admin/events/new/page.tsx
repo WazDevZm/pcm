@@ -6,6 +6,7 @@ import { AdminSection } from '@/components/admin/AdminSection'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { PosterField } from '@/components/events/PosterField'
 import { createEvent } from '@/lib/database'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { toast } from 'sonner'
@@ -14,6 +15,8 @@ export default function NewEventPage() {
   const { user } = useAuth()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [poster, setPoster] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -33,6 +36,7 @@ export default function NewEventPage() {
         date: new Date(form.date).toISOString(),
         location: form.location,
         category: form.category,
+        image_url: poster,
         created_by: user.id,
       })
       toast.success('Event created')
@@ -75,7 +79,8 @@ export default function NewEventPage() {
           className="bg-white border-border"
           required
         />
-        <Button type="submit" disabled={loading} className="rounded-full bg-navy text-white">
+        <PosterField value={poster} onChange={setPoster} onBusy={setUploading} />
+        <Button type="submit" disabled={loading || uploading} className="rounded-full bg-navy text-white">
           Create event
         </Button>
       </form>

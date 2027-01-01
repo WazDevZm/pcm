@@ -42,7 +42,8 @@ export interface Event {
   max_attendees?: number
   current_attendees: number
   category: 'worship' | 'outreach' | 'study' | 'fellowship' | 'special'
-  image_url?: string
+  /** Poster or flyer */
+  image_url?: string | null
   committee_id?: string | null
   created_by: string
   created_at: string

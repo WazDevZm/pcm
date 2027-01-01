@@ -10,21 +10,21 @@ INSERT INTO public.committees (name, description, focus_area, meeting_time, meet
 ON CONFLICT DO NOTHING;
 
 -- ───────── Events ─────────
-INSERT INTO public.events (title, description, date, end_date, location, max_attendees, category, committee_id) VALUES
+INSERT INTO public.events (title, description, date, end_date, location, max_attendees, category, committee_id, image_url) VALUES
   ('Sabbath Worship', 'Our weekly Sabbath worship service with praise, prayer and a message from the Word. Everyone is welcome — bring a friend.',
     -- the next Saturday, 10:00–12:00 Zambia time (date_trunc('week') is Monday 00:00 UTC; +2 days keeps it in the future)
-    date_trunc('week', now() + interval '2 days') + interval '5 days 8 hours', date_trunc('week', now() + interval '2 days') + interval '5 days 10 hours', 'Campus Chapel', 250, 'worship', NULL),
+    date_trunc('week', now() + interval '2 days') + interval '5 days 8 hours', date_trunc('week', now() + interval '2 days') + interval '5 days 10 hours', 'Campus Chapel', 250, 'worship', NULL, 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=900&h=1125&fit=crop&q=75&fm=jpg'),
   ('Midweek Bible Study', 'Small-group study through the book of Daniel. Bring your Bible and a notebook — outlines are provided.',
     date_trunc('day', now()) + interval '2 days 19 hours', date_trunc('day', now()) + interval '2 days 20 hours 30 minutes', 'Ministry Center – Room A', 40, 'study',
-    (SELECT id FROM public.committees WHERE slug = 'bible-study-band')),
+    (SELECT id FROM public.committees WHERE slug = 'bible-study-band'), 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=900&h=1125&fit=crop&q=75&fm=jpg'),
   ('Campus Outreach Night', 'Training followed by outreach in the residences. Literature and refreshments provided.',
     date_trunc('day', now()) + interval '4 days 18 hours', date_trunc('day', now()) + interval '4 days 20 hours', 'Ministry Center', 30, 'outreach',
-    (SELECT id FROM public.committees WHERE slug = 'witnessing-band')),
+    (SELECT id FROM public.committees WHERE slug = 'witnessing-band'), 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=900&h=1125&fit=crop&q=75&fm=jpg'),
   ('Health Talk: Rest & Resilience', 'A practical session on sleep, stress and the Sabbath rest, ahead of exams.',
     date_trunc('day', now()) + interval '6 days 18 hours', date_trunc('day', now()) + interval '6 days 19 hours 30 minutes', 'Wellness Room', 60, 'special',
-    (SELECT id FROM public.committees WHERE slug = 'health-band')),
+    (SELECT id FROM public.committees WHERE slug = 'health-band'), 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=900&h=1125&fit=crop&q=75&fm=jpg'),
   ('PCM Games Night', 'Board games, music and food — an easy way to meet people at PCM.',
-    date_trunc('day', now()) + interval '8 days 18 hours', date_trunc('day', now()) + interval '8 days 21 hours', 'Fellowship Hall', 80, 'fellowship', NULL);
+    date_trunc('day', now()) + interval '8 days 18 hours', date_trunc('day', now()) + interval '8 days 21 hours', 'Fellowship Hall', 80, 'fellowship', NULL, 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=900&h=1125&fit=crop&q=75&fm=jpg');
 
 -- ───────── Posts ─────────
 INSERT INTO public.posts (title, content, excerpt, category, published_at) VALUES

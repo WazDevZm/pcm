@@ -14,9 +14,11 @@ import {
   updateBand,
   createBandEvent,
   deleteBandEvent,
+  updateBandEvent,
 } from '@/lib/bands'
 import { uploadImage } from '@/lib/storage'
 import { getBandCounts } from '@/lib/data/admin'
+import { PosterField } from '@/components/events/PosterField'
 import type { Band, BandAnnouncement, Event } from '@/lib/supabase'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MerchDesk } from '@/components/merch/MerchDesk'
@@ -64,6 +66,7 @@ export default function BandAdminDashboard() {
     date: '',
     location: '',
     category: 'fellowship' as Event['category'],
+    image_url: null as string | null,
   })
 
   useEffect(() => {
@@ -186,11 +189,12 @@ export default function BandAdminDashboard() {
         date: new Date(newEvent.date).toISOString(),
         location: newEvent.location,
         category: newEvent.category,
+        image_url: newEvent.image_url,
         committee_id: band.id,
         created_by: user.id,
       })
       setEvents((ev) => [...ev, created])
-      setNewEvent({ title: '', description: '', date: '', location: '', category: 'fellowship' })
+      setNewEvent({ title: '', description: '', date: '', location: '', category: 'fellowship', image_url: null })
       toast.success('Event created')
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : 'Failed to create event')
@@ -369,16 +373,29 @@ export default function BandAdminDashboard() {
                 onChange={(e) => setNewEvent((ev) => ({ ...ev, location: e.target.value }))}
                 className="bg-white border-border"
               />
+              <PosterField value={newEvent.image_url} onChange={(url) => setNewEvent((ev) => ({ ...ev, image_url: url }))} onBusy={setSaving} />
               <Button onClick={handleCreateEvent} disabled={saving} className="rounded-full">
                 Add event
               </Button>
             </div>
             {events.map((ev) => (
-              <div key={ev.id} className="rounded-xl bg-white p-4 flex justify-between">
-                <span>{ev.title}</span>
+              <div key={ev.id} className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 ring-1 ring-border">
+                <div className="min-w-0">
+                  <p className="mb-2 font-semibold">{ev.title}</p>
+                  <PosterField
+                    compact
+                    title={ev.title}
+                    value={ev.image_url}
+                    onChange={async (url) => {
+                      await updateBandEvent(ev.id, { image_url: url })
+                      setEvents((list) => list.map((x) => (x.id === ev.id ? { ...x, image_url: url } : x)))
+                    }}
+                  />
+                </div>
                 <Button
                   size="icon"
                   variant="ghost"
+                  aria-label={`Delete ${ev.title}`}
                   className="text-red-700"
                   onClick={async () => {
                     try {

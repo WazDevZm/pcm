@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { Plus, Search, Filter, Trash2, Calendar, MapPin, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { listEvents, deleteEvent } from '@/lib/data/admin'
+import { PosterField } from '@/components/events/PosterField'
+import { listEvents, deleteEvent, setEventPoster } from '@/lib/data/admin'
 import { toast } from 'sonner'
 import type { Event } from '@/lib/supabase'
 
@@ -31,6 +32,11 @@ export default function EventsDashboard() {
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load events.'))
       .finally(() => setLoading(false))
   }, [])
+
+  const savePoster = async (id: string, url: string | null) => {
+    await setEventPoster(id, url)
+    setEvents((prev) => prev.map((x) => (x.id === id ? { ...x, image_url: url } : x)))
+  }
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) return
@@ -183,6 +189,9 @@ export default function EventsDashboard() {
                       <Users className="w-3 h-3 md:w-4 md:h-4" />
                       <span>{event.current_attendees} attendees</span>
                     </div>
+                  </div>
+                  <div className="mt-4">
+                    <PosterField compact title={event.title} value={event.image_url} onChange={(url) => savePoster(event.id, url)} />
                   </div>
                 </div>
                 
