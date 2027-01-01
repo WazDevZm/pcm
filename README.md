@@ -34,10 +34,10 @@ presentation/ Team intro deck (pre-redesign)
 ## 1. Set up Supabase (about 10 minutes)
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor → New query**, paste the whole of `supabase/setup.sql`, and click **Run**. It creates every table, security rule, trigger and the `media` storage bucket, and adds the nine bands and committees. It’s meant for a new, empty project.
-   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`010`. If you’d rather run them one at a time, use that order.
+2. Open **SQL Editor → New query**, paste the whole of `supabase/setup.sql`, and click **Run**. It creates every table, security rule, trigger and the `media` storage bucket, and adds the eleven bands and committees. It’s meant for a new, empty project.
+   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`012`. If you’d rather run them one at a time, use that order.
    - Existing project (set up before 25 Oct 2026)? Run `supabase/migrations/006_leadership_and_publicity.sql` once, or `npm run provision`.
-   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql` and `010_merch_calls.sql` from `supabase/migrations/`, in that order.
+   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql`, `010_merch_calls.sql`, `011_member_photos.sql` and `012_music_committee.sql` from `supabase/migrations/`, in that order.
    - Every query fails with *"permission denied for table"*? Run `supabase/migrations/009_api_access.sql` once.
    - Optional: run `supabase/seed.sql` afterwards for sample posts and events to test with.
    - Ran `setup.sql` before 18 Oct 2026 and see *"infinite recursion detected in policy"*? Run `supabase/migrations/005_fix_policy_recursion.sql` once.
@@ -113,10 +113,12 @@ Pull to refresh or reopen the app. **More → Leadership → Admin dashboard** w
 
 **Member directory:** `/admin/members` (leaders and admins) lists registered members with search, filters and CSV download. Details live in `public.member_profiles` (migration `007`); row-level security lets members see only their own row.
 
-The 14 dashboard logins (Developer, Chairperson, Vice Chairperson, Publicity head, Studio, and the Entrepreneurship, Bible Study, Welfare, Health, Witnessing, Stu-MM, Creativity & Arts, Education and Catering heads) are listed in `scripts/admin/accounts.mjs`. Passwords are generated once into `credentials.local.json` (git-ignored). Switch them on either way:
+The 15 dashboard logins (Developer, Chairperson, Vice Chairperson, Publicity head, Studio, and the Entrepreneurship, Bible Study, Welfare, Health, Witnessing, Stu-MM, Creativity & Arts, Education, Catering and Music heads) are listed in `scripts/admin/accounts.mjs`. Passwords are generated once into `credentials.local.json` (git-ignored). Switch them on either way:
 
-- **Paste one file:** `npm run logins:sql` writes `supabase/provision.local.sql` (git-ignored). Paste it into **Supabase → SQL Editor → Run**. It applies migrations `006` to `010` and creates every login, pre-confirmed, with its role, office and band.
+- **Paste one file:** `npm run logins:sql` writes `supabase/provision.local.sql` (git-ignored). Paste it into **Supabase → SQL Editor → Run**. It applies migrations `006` to `012` and creates every login, pre-confirmed, with its role, office and band.
 - **Or with a token:** put a Supabase personal access token in `.env.admin.local` (git-ignored) and run `npm run provision -- --site https://pcm-pi.vercel.app`. This also sets the Site URL and redirect URLs, and applies the branded emails.
+
+Adding one leader later? `npm run logins:sql -- --only music@cbupcm.online` writes SQL for just that login, so nobody else’s password changes. `node scripts/admin/login-sheet.mjs [--only email]` makes printable PDFs in `reports/` (git-ignored).
 
 Both write the hand-over table to `CREDENTIALS.local.md` (git-ignored). Add `--rotate` for new passwords.
 

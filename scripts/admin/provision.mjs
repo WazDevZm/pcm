@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Provision the PCM Supabase project for testing:
- *   1. apply supabase/migrations/006 to 010
+ *   1. apply supabase/migrations/006 to 012
  *   2. create pre-confirmed logins for leadership and band/committee heads
  *   3. assign offices (developer / chairperson / vice chairperson) and band dashboards
  *   4. set redirect URLs, site URL and branded emails
@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import { withPasswords, writeHandover } from './accounts.mjs'
-import { authEmailConfig } from './email-templates.mjs'
+import { SITE, authEmailConfig } from './email-templates.mjs'
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..')
 const readEnv = (file) =>
@@ -57,7 +57,7 @@ const lit = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 async function main() {
   // 1. Migration
   if (!args.includes('--skip-migration')) {
-    for (const file of ['006_leadership_and_publicity.sql', '007_member_directory.sql', '008_merch_store.sql', '009_api_access.sql', '010_merch_calls.sql']) {
+    for (const file of ['006_leadership_and_publicity.sql', '007_member_directory.sql', '008_merch_store.sql', '009_api_access.sql', '010_merch_calls.sql', '011_member_photos.sql', '012_music_committee.sql']) {
       await sql(fs.readFileSync(path.join(root, 'supabase/migrations', file), 'utf8'))
       console.log(`✓ Applied ${file}`)
     }
@@ -126,7 +126,7 @@ async function main() {
   ;['http://localhost:3000/**', 'exp://**', 'cbupcm://**'].forEach((u) => allow.add(u))
   if (site) allow.add(`${site}/**`)
   // Email links (confirm, reset) land on the live site, not localhost
-  const siteUrl = site ?? 'https://pcm-pi.vercel.app'
+  const siteUrl = site ?? SITE
   allow.add(`${siteUrl}/**`)
   const patch = { uri_allow_list: [...allow].join(','), site_url: siteUrl, ...authEmailConfig() }
   await api('PATCH', '/config/auth', patch)
@@ -134,7 +134,7 @@ async function main() {
   console.log('  Redirect URLs:', patch.uri_allow_list)
 
   // 5. Hand-over file
-  writeHandover(created, site ?? 'https://pcm-pi.vercel.app')
+  writeHandover(created, site ?? SITE)
   console.log('✓ Wrote CREDENTIALS.local.md')
 }
 

@@ -6,6 +6,7 @@ import { Calendar, Clock, MapPin, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MinistryPageShell } from "@/components/layout/MinistryPageShell"
 import { MinistryContent } from "@/components/layout/MinistryContent"
+import { EventPoster } from "@/components/events/EventPoster"
 import { Badge, Notice, cardClass } from "@/components/ui/kit"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/components/auth/AuthProvider"
@@ -31,58 +32,40 @@ type EventCard = {
   full: boolean
   month: string
   day: string
+  image: string | null
 }
 
+/** Shown until leaders post a real event. Photos from Unsplash (free licence). */
 const FALLBACK: EventCard[] = [
   {
-    id: null,
     title: "Campus Revival Week",
-    date: "February 15-22, 2025",
-    month: "Feb",
-    day: "15",
-    time: "7:00 PM Daily",
+    time: "7:00 PM daily",
     location: "Main Auditorium",
     description: "A week of spiritual renewal with guest speakers, worship, and prayer.",
-    attendees: "500+ expected",
-    full: false,
+    image: "https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=900&h=1125&fit=crop&q=75&fm=jpg",
   },
   {
-    id: null,
     title: "Bible Study Marathon",
-    date: "March 5, 2025",
-    month: "Mar",
-    day: "5",
     time: "9:00 AM - 6:00 PM",
     location: "Student Center",
     description: "Intensive Bible study covering the book of Revelation.",
-    attendees: "150+ registered",
-    full: false,
+    image: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=900&h=1125&fit=crop&q=75&fm=jpg",
   },
   {
-    id: null,
     title: "Community Service Day",
-    date: "March 12, 2025",
-    month: "Mar",
-    day: "12",
     time: "8:00 AM - 4:00 PM",
-    location: "Various Locations",
+    location: "Various locations",
     description: "Serve the local community through various outreach projects.",
-    attendees: "200+ volunteers",
-    full: false,
+    image: "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=900&h=1125&fit=crop&q=75&fm=jpg",
   },
   {
-    id: null,
     title: "Youth Retreat Weekend",
-    date: "March 25-27, 2025",
-    month: "Mar",
-    day: "25",
     time: "Friday 6 PM - Sunday 4 PM",
     location: "Mountain View Camp",
     description: "Weekend retreat for spiritual growth and fellowship.",
-    attendees: "80+ participants",
-    full: false,
+    image: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?w=900&h=1125&fit=crop&q=75&fm=jpg",
   },
-]
+].map((e) => ({ ...e, id: null, date: "Date to be announced", attendees: "", full: false, month: "", day: "" }))
 
 function toCard(e: Event): EventCard {
   const start = formatDate(e.date)
@@ -100,7 +83,17 @@ function toCard(e: Event): EventCard {
     full: Boolean(e.max_attendees && count >= e.max_attendees),
     month: new Date(e.date).toLocaleDateString("en-GB", { month: "short" }),
     day: String(new Date(e.date).getDate()),
+    image: e.image_url || null,
   }
+}
+
+function DateTile({ month, day, className }: { month: string; day: string; className?: string }) {
+  return (
+    <span className={cn("flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-navy text-white", className)}>
+      <span className="text-xs font-semibold text-gold">{month}</span>
+      <span className="text-2xl font-bold leading-none tracking-tight">{day}</span>
+    </span>
+  )
 }
 
 export default function EventsPage() {
@@ -179,18 +172,17 @@ export default function EventsPage() {
               const attending = event.id ? myEvents.has(event.id) : false
               return (
                 <article key={event.id ?? index} className={cn(cardClass, "p-5 sm:p-6 flex flex-col sm:flex-row gap-5")}>
-                  <div className="flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-0 sm:h-20 sm:w-20 shrink-0 rounded-2xl sm:bg-navy sm:text-white">
-                    <span className="flex h-14 w-14 sm:h-auto sm:w-auto flex-col items-center justify-center rounded-2xl bg-navy text-white sm:bg-transparent">
-                      <span className="eyebrow !text-[10px] text-gold">{event.month}</span>
-                      <span className="font-display text-2xl sm:text-3xl leading-none">{event.day}</span>
-                    </span>
-                    {attending && <Badge tone="success" className="sm:hidden">Attending</Badge>}
-                  </div>
+                  {event.image ? (
+                    <EventPoster src={event.image} title={event.title} />
+                  ) : (
+                    event.day && <DateTile {...event} className="self-start" />
+                  )}
 
-                  <div className="flex-1 min-w-0">
+                  <div className="flex min-w-0 flex-1 flex-col sm:py-2">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-xl font-bold text-ink">{event.title}</h3>
-                      {attending && <Badge tone="success" className="hidden sm:inline-flex shrink-0">Attending</Badge>}
+                      <h3 className="text-2xl font-bold tracking-tight text-navy-deep">{event.title}</h3>
+                      {attending && <Badge tone="success" className="shrink-0">Attending</Badge>}
+                      {!event.id && <Badge tone="gold" className="shrink-0">Example</Badge>}
                       {event.full && !attending && <Badge tone="muted" className="shrink-0">Full</Badge>}
                     </div>
                     <p className="mt-2 text-muted-foreground leading-relaxed">{event.description}</p>
@@ -199,7 +191,7 @@ export default function EventsPage() {
                       <li className="flex items-center gap-2 text-ink/80"><Calendar className="h-4 w-4 text-navy shrink-0" />{event.date}</li>
                       <li className="flex items-center gap-2 text-ink/80"><Clock className="h-4 w-4 text-navy shrink-0" />{event.time}</li>
                       <li className="flex items-center gap-2 text-ink/80"><MapPin className="h-4 w-4 text-navy shrink-0" />{event.location}</li>
-                      <li className="flex items-center gap-2 text-ink/80"><Users className="h-4 w-4 text-navy shrink-0" />{event.attendees}</li>
+                      {event.attendees && <li className="flex items-center gap-2 text-ink/80"><Users className="h-4 w-4 text-navy shrink-0" />{event.attendees}</li>}
                     </ul>
 
                     {event.id && !authLoading && (

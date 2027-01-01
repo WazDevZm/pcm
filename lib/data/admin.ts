@@ -119,6 +119,12 @@ export async function listEvents(): Promise<Event[]> {
   return (data ?? []) as Event[]
 }
 
+/** Save or clear an event's poster */
+export async function setEventPoster(id: string, url: string | null) {
+  const { error } = await db().from('events').update({ image_url: url }).eq('id', id).select('id').single()
+  fail(error)
+}
+
 export async function deleteEvent(id: string) {
   const { error } = await db().from('events').delete().eq('id', id)
   fail(error)

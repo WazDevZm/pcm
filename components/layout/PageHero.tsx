@@ -39,8 +39,11 @@ export function PageHero({
       </div>
 
       <div className={cn('relative -z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[64%]', tall ? 'min-h-[20rem] flex-1' : 'h-60 sm:h-72 lg:h-auto')}>
-        <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 64vw, 100vw" style={{ objectPosition: position }} className="settle object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-soft to-transparent to-30% lg:-left-px lg:bg-gradient-to-r lg:from-2% lg:via-navy-soft/55 lg:via-20% lg:to-45%" />
+        {/* The photo is clipped just inside the fade, so its edge never shows as a line */}
+        <div className="absolute inset-0 overflow-hidden lg:left-0.5">
+          <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 64vw, 100vw" style={{ objectPosition: position }} className="settle object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-soft to-transparent to-30% lg:-left-0.5 lg:bg-gradient-to-r lg:from-2% lg:via-navy-soft/55 lg:via-20% lg:to-45%" />
       </div>
     </header>
   )

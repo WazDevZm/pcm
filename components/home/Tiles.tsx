@@ -119,7 +119,8 @@ function WeekTile() {
 // ───────── Find a band ─────────
 const LOVES: [string, string][] = [
   ['Sharing my faith', 'witnessing-band'],
-  ['Singing and drama', 'creativity-arts-band'],
+  ['Singing', 'music-committee'],
+  ['Drama and art', 'creativity-arts-band'],
   ['Digging into the Bible', 'bible-study-band'],
   ['Helping people', 'welfare-band'],
   ['Business', 'entrepreneurship-committee'],

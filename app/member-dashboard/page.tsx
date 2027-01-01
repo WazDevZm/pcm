@@ -2,450 +2,233 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useAuth } from '@/components/auth/AuthProvider'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, Calendar, HandHeart, Heart, LayoutDashboard, LogOut, MapPin, MessageCircle, Palette, ShoppingBag, Users, type LucideIcon } from 'lucide-react'
+import { useAuth } from '@/components/auth/AuthProvider'
 import { PcmLogo } from '@/components/brand/PcmShield'
-import { MembershipCard } from '@/components/members/MembershipCard'
-import { getMyRegistrations, type MyRegistration } from '@/lib/data/merch-calls'
+import { MemberPass } from '@/components/members/MemberPass'
+import { MyDetails } from '@/components/members/MyDetails'
+import { Button } from '@/components/ui/button'
+import { Badge, IconTile, Notice, cardClass, cardHoverClass } from '@/components/ui/kit'
+import { getMemberData, type MemberData } from '@/lib/data/admin'
 import { getMyMembership, type MemberDetails } from '@/lib/data/members'
-import { Input } from '@/components/ui/input'
-import { getMemberData, updateMyProfile, type MemberData } from '@/lib/data/admin'
-import {
-  Calendar,
-  Users,
-  Heart,
-  LogOut,
-  ChevronRight,
-  MessageCircle,
-  HandHeart,
-  ShoppingBag,
-  Pencil,
-  LayoutDashboard,
-  MapPin
-} from 'lucide-react'
+import { getMyRegistrations, type MyRegistration } from '@/lib/data/merch-calls'
+import { cn } from '@/lib/utils'
 
-const fmtDate = (d: string) =>
-  new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const fmtTime = (d: Date) => d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()
 
-const statusColor = (status: string) => {
-  switch (status) {
-    case 'pending': return 'bg-amber-50 text-amber-700'
-    case 'active':
-    case 'scheduled':
-    case 'confirmed':
-    case 'ready': return 'bg-navy-soft text-navy'
-    case 'paid':
-    case 'answered':
-    case 'completed':
-    case 'collected': return 'bg-emerald-50 text-emerald-700'
-    case 'cancelled':
-    case 'inactive': return 'bg-red-50 text-red-700'
-    default: return 'bg-muted text-muted-foreground'
-  }
+const ACTIONS: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Ask for prayer', href: '/prayer-request', icon: Heart },
+  { label: 'See events', href: '/events', icon: Calendar },
+  { label: 'Talk to someone', href: '/counseling', icon: MessageCircle },
+  { label: 'Get merch', href: '/merch', icon: ShoppingBag },
+]
+
+const tone = (status: string) =>
+  /^(answered|completed|collected|paid|active)$/.test(status) ? 'success' : /^(cancelled|inactive|declined)$/.test(status) ? 'danger' : status === 'pending' ? 'gold' : 'navy'
+
+type Request = { key: string; icon: LucideIcon; title: string; detail: string; status: string; date: string }
+
+/** Prayer, counseling, volunteering and merch in one list, newest first */
+function toRequests(data: MemberData, merch: MyRegistration[]): Request[] {
+  return [
+    ...data.prayers.map((p) => ({ key: `p${p.id}`, icon: Heart, title: p.request, detail: 'Prayer', status: p.status, date: p.created_at })),
+    ...data.counseling.map((c) => ({
+      key: `c${c.id}`, icon: MessageCircle, title: `${c.service_type} counseling`,
+      detail: c.appointment_date ? `Appointment ${fmtDate(c.appointment_date)}` : 'Counseling', status: c.status, date: c.created_at,
+    })),
+    ...data.volunteering.map((v) => ({ key: `v${v.id}`, icon: HandHeart, title: v.role, detail: v.committee_name ?? 'Volunteering', status: v.status, date: v.created_at })),
+    ...merch.map((r) => ({
+      key: `m${r.id}`, icon: ShoppingBag, title: r.call?.title ?? 'Merch',
+      detail: [`${r.quantity}×`, r.size, r.color, `K${(Number(r.unit_price_zmw) * r.quantity).toFixed(2)}`].filter(Boolean).join(' '), status: r.status, date: r.created_at,
+    })),
+    ...data.orders.map((o) => ({
+      key: `o${o.id}`, icon: ShoppingBag, title: (Array.isArray(o.items) ? o.items : []).map((i) => `${i.quantity}× ${i.name}`).join(', ') || 'Merch order',
+      detail: `${o.reference} · K${Number(o.total_zmw).toFixed(2)}`, status: o.status, date: o.created_at,
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
 }
 
-function StatusPill({ status }: { status: string }) {
-  return (
-    <span className={`text-xs px-2 py-1 rounded-full capitalize shrink-0 ${statusColor(status)}`}>{status}</span>
-  )
+/** The next event they said yes to, or this week's Sabbath worship */
+function nextUp(rsvps: MemberData['rsvps']) {
+  const now = new Date()
+  const event = rsvps.find((e) => new Date(e.date) >= now)
+  if (event) return { title: event.title, date: new Date(event.date), place: event.location, going: true }
+  const sabbath = new Date(now)
+  sabbath.setDate(now.getDate() + ((6 - now.getDay() + 7) % 7))
+  sabbath.setHours(10, 0, 0, 0)
+  if (sabbath < now) sabbath.setDate(sabbath.getDate() + 7)
+  return { title: 'Sabbath worship', date: sabbath, place: 'On campus', going: false }
 }
 
-function Section({
-  title,
-  icon: Icon,
-  empty,
-  action,
-  children,
-  count
-}: {
-  title: string
-  icon: typeof Calendar
-  empty: string
-  action?: { label: string; href: string }
-  children: React.ReactNode
-  count: number
-}) {
+function NextUp({ rsvps }: { rsvps: MemberData['rsvps'] }) {
+  const next = nextUp(rsvps)
   return (
-    <div className="rounded-xl bg-white ring-1 ring-border p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold flex items-center gap-2">
-          <Icon className="w-5 h-5 text-muted-foreground" />
-          {title}
-        </h2>
-        {action && (
-          <Link href={action.href} className="text-sm text-muted-foreground hover:text-ink flex items-center gap-1">
-            {action.label}
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        )}
+    <section className="flex items-center gap-5 rounded-[1.75rem] bg-navy-soft p-5 sm:gap-7 sm:p-7">
+      <div className="flex h-24 w-20 shrink-0 flex-col items-center justify-center rounded-3xl bg-white text-navy-deep sm:h-28 sm:w-24">
+        <span className="text-sm font-semibold">{next.date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+        <span className="text-4xl font-bold leading-none tracking-tighter sm:text-5xl">{next.date.getDate()}</span>
+        <span className="mt-1 text-sm text-muted-foreground">{next.date.toLocaleDateString('en-GB', { month: 'short' })}</span>
       </div>
-      {count === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : <div className="divide-y divide-border">{children}</div>}
-    </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-navy">{next.going ? 'You’re going' : 'Next up'}</p>
+        <h2 className="mt-1 text-balance text-2xl leading-tight text-navy-deep sm:text-3xl">{next.title}</h2>
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 text-muted-foreground">
+          {fmtTime(next.date)}
+          {next.place && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {next.place}</span>}
+        </p>
+      </div>
+    </section>
   )
 }
+
+function Bands({ bands }: { bands: MemberData['bands'] }) {
+  return (
+    <section className={cn(cardClass, 'p-6')}>
+      <h2 className="mb-4 text-xl text-navy-deep">My bands</h2>
+      {bands.length === 0 && <p className="mb-4 text-sm text-muted-foreground">There’s a team for you. Find people who love what you love.</p>}
+      <ul className="space-y-2">
+        {bands.map((b) => (
+          <li key={b.id}>
+            <Link href={b.slug ? `/bands/${b.slug}` : '/bands'} className="group flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-2 font-semibold transition-colors hover:bg-navy-soft">
+              <span className="min-w-0 truncate">{b.name}</span>
+              {b.role === 'member' ? <ArrowRight className="h-4 w-4 shrink-0 text-navy transition-transform group-hover:translate-x-0.5" /> : <Badge tone="gold">{b.role}</Badge>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Button asChild variant={bands.length ? 'ghost' : 'default'} size="sm" className={bands.length ? 'mt-3' : ''}>
+        <Link href="/bands"><Users /> {bands.length ? 'Find another' : 'Find my band'}</Link>
+      </Button>
+    </section>
+  )
+}
+
+function Requests({ items }: { items: Request[] }) {
+  const [all, setAll] = useState(false)
+  if (items.length === 0) return null
+  return (
+    <section className={cn(cardClass, 'p-6')}>
+      <h2 className="mb-2 text-xl text-navy-deep">My requests</h2>
+      <ul className="divide-y divide-border">
+        {(all ? items : items.slice(0, 4)).map((r) => (
+          <li key={r.key} className="flex items-center gap-4 py-3.5">
+            <IconTile icon={r.icon} />
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 leading-snug font-semibold first-letter:uppercase">{r.title}</p>
+              <p className="text-sm leading-snug text-muted-foreground">{r.detail} · {fmtDate(r.date)}</p>
+            </div>
+            <Badge tone={tone(r.status)} className="shrink-0">{r.status}</Badge>
+          </li>
+        ))}
+      </ul>
+      {items.length > 4 && (
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${items.length}`}</Button>
+      )}
+    </section>
+  )
+}
+
+const bandName = (slug: string) => slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
 export default function MemberDashboard() {
   const { user, profile, loading, isLeader, refreshProfile, signOut, isPublicity, managedBands } = useAuth()
   const router = useRouter()
   const [data, setData] = useState<MemberData | null>(null)
-  const [dataError, setDataError] = useState<string | null>(null)
+  const [error, setError] = useState('')
   /** undefined = not loaded, null = not registered yet */
   const [membership, setMembership] = useState<MemberDetails | null | undefined>(undefined)
-  const [registrations, setRegistrations] = useState<MyRegistration[]>([])
-  const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [form, setForm] = useState({ name: '', phone: '' })
+  const [merch, setMerch] = useState<MyRegistration[]>([])
+  const userId = user?.id
 
   useEffect(() => {
-    if (loading) return
-    if (!user) router.push('/login?next=/member-dashboard')
-  }, [user, loading, router])
+    if (!loading && !userId) router.push('/login?next=/member-dashboard')
+  }, [userId, loading, router])
 
-  const load = useCallback(async (userId: string) => {
+  const load = useCallback(async (id: string) => {
     try {
-      const [activity, mine, merch] = await Promise.all([
-        getMemberData(userId),
-        getMyMembership(userId).catch(() => undefined),
-        getMyRegistrations(userId).catch(() => []),
+      const [activity, mine, registrations] = await Promise.all([
+        getMemberData(id),
+        getMyMembership(id).catch(() => undefined),
+        getMyRegistrations(id).catch(() => []),
       ])
-      setRegistrations(merch)
-      setData(activity)
+      setMerch(registrations)
       setMembership(mine)
-      setDataError(null)
-    } catch (err: unknown) {
-      setDataError(err instanceof Error ? err.message : 'Could not load your activity.')
+      setData(activity)
+      setError(activity.errors.length ? `We couldn’t load your ${activity.errors.join(', ')}. Please try again later.` : '')
+    } catch {
+      setError('We couldn’t load your activity. Please try again later.')
     }
   }, [])
 
   useEffect(() => {
-    if (user) load(user.id)
-  }, [user, load])
+    if (userId) load(userId)
+  }, [userId, load])
 
-  useEffect(() => {
-    if (profile) setForm({ name: profile.name ?? '', phone: profile.phone ?? '' })
-  }, [profile])
-
-  const handleSignOut = async () => {
-    await signOut()
-    router.push('/')
+  if (loading || !user) {
+    return <div className="flex min-h-screen items-center justify-center bg-canvas text-muted-foreground">Loading…</div>
   }
 
-  const saveProfile = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!user) return
-    const name = form.name.trim()
-    if (!name) {
-      toast.error('Name is required')
-      return
-    }
-    setSaving(true)
-    try {
-      await updateMyProfile(user.id, { name, phone: form.phone.trim() || null })
-      await refreshProfile()
-      toast.success('Profile updated')
-      setEditing(false)
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Could not update profile')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center text-ink">
-        Loading...
-      </div>
-    )
-  }
-
-  if (!user) {
-    return null
-  }
-
-  const now = Date.now()
-  const upcomingRsvps = data?.rsvps.filter((e) => new Date(e.date).getTime() >= now) ?? []
-  const pastRsvps = data ? data.rsvps.length - upcomingRsvps.length : 0
-  const stat = (n: number | undefined) => (data ? n ?? 0 : '—')
+  const name = profile?.name || user.email?.split('@')[0] || 'Member'
+  const leads = isPublicity || managedBands.length > 0
 
   return (
-    <div className="min-h-screen bg-canvas text-ink relative">
-
-      {/* Header */}
-      <header className="relative overflow-hidden bg-navy-deep text-white">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-6 pb-10">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="CBU SDA PCM home">
-              <PcmLogo tone="onDark" />
-            </Link>
-            <Button variant="light" size="sm" onClick={handleSignOut}>
-              <LogOut /> Sign out
-            </Button>
-          </div>
-          <p className="eyebrow text-gold mt-8">My dashboard</p>
-          <h1 className="mt-2 text-3xl md:text-4xl truncate">Welcome, {(profile?.name || user.email?.split('@')[0] || '').split(' ')[0]}</h1>
-          {(isPublicity || managedBands.length > 0) && (
-            <div className="mt-6 flex flex-wrap gap-2">
-              {isPublicity && (
-                <Button asChild variant="gold">
-                  <Link href="/admin">
-                    <LayoutDashboard /> {isLeader ? 'Admin dashboard' : 'Website content'}
-                  </Link>
-                </Button>
-              )}
-              {isPublicity && (
-                <Button asChild variant="light">
-                  <Link href="/studio">Studio (posters)</Link>
-                </Button>
-              )}
-              {managedBands.map((slug) => (
-                <Button key={slug} asChild variant="light">
-                  <Link href={`/band-admin/${slug}`}>
-                    {slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} dashboard
-                  </Link>
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
+        <Link href="/" aria-label="CBU SDA PCM home"><PcmLogo theme /></Link>
+        <Button variant="ghost" onClick={async () => { await signOut(); router.push('/') }}><LogOut /> Sign out</Button>
       </header>
 
-      {/* Main Content */}
-      <div id="dashboard-content" className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-8">
-        {(dataError || (data && data.errors.length > 0)) && (
-          <div className="p-4 rounded-xl bg-amber-50 ring-1 ring-amber-200 text-sm text-ink/85">
-            {dataError
-              ? `We couldn't load your activity right now: ${dataError}`
-              : `Some sections couldn't be loaded (${data!.errors.join(', ')}). Please try again later.`}
-          </div>
+      <main className="mx-auto max-w-5xl space-y-5 px-4 pb-16 sm:px-6">
+        <MemberPass
+          person={{ id: user.id, name, avatar_url: profile?.avatar_url, created_at: profile?.created_at }}
+          membership={membership === null && leads ? undefined : membership}
+          onPhotoChange={refreshProfile}
+        />
+
+        {leads && (
+          <nav aria-label="Leader tools" className="flex flex-wrap gap-2">
+            {isPublicity && <Button asChild><Link href="/admin"><LayoutDashboard /> {isLeader ? 'Admin dashboard' : 'Website content'}</Link></Button>}
+            {isPublicity && <Button asChild variant="outline"><Link href="/studio"><Palette /> Studio</Link></Button>}
+            {managedBands.map((slug) => <Button key={slug} asChild variant="outline"><Link href={`/band-admin/${slug}`}>{bandName(slug)}</Link></Button>)}
+          </nav>
         )}
 
-        {membership !== undefined && <MembershipCard membership={membership} />}
+        {error && <Notice>{error}</Notice>}
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-xl bg-white ring-1 ring-border p-6 text-center">
-            <div className="text-3xl font-bold text-navy mb-1">{stat(upcomingRsvps.length)}</div>
-            <div className="text-sm text-muted-foreground">Upcoming RSVPs</div>
+        {!data && !error && (
+          <div className="grid animate-pulse gap-5 lg:grid-cols-[1.7fr_1fr]" aria-hidden>
+            <div className="h-40 rounded-[1.75rem] bg-navy-soft" />
+            <div className="h-40 rounded-[1.75rem] bg-navy-soft" />
           </div>
-          <div className="rounded-xl bg-white ring-1 ring-border p-6 text-center">
-            <div className="text-3xl font-bold text-violet-700 mb-1">{stat(data?.bands.length)}</div>
-            <div className="text-sm text-muted-foreground">My Bands</div>
-          </div>
-          <div className="rounded-xl bg-white ring-1 ring-border p-6 text-center">
-            <div className="text-3xl font-bold text-emerald-700 mb-1">{stat(pastRsvps)}</div>
-            <div className="text-sm text-muted-foreground">Past Events</div>
-          </div>
-          <div className="rounded-xl bg-white ring-1 ring-border p-6 text-center">
-            <div className="text-3xl font-bold text-red-700 mb-1">{stat(data?.prayers.length)}</div>
-            <div className="text-sm text-muted-foreground">Prayer Requests</div>
-          </div>
-        </div>
-
-        {/* Profile */}
-        <div className="rounded-xl bg-white ring-1 ring-border p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">My Profile</h2>
-            {!editing && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setEditing(true)}
-                disabled={!profile}
-                className="bg-white ring-1 ring-border border-0 text-ink hover:bg-canvas"
-              >
-                <Pencil className="w-4 h-4 mr-2" />
-                Edit
-              </Button>
-            )}
-          </div>
-          {editing ? (
-            <form onSubmit={saveProfile} className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="name" className="block text-sm text-muted-foreground mb-1">Name</label>
-                <Input
-                  id="name"
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  required
-                  className="bg-white border-border"
-                />
-              </div>
-              <div>
-                <label htmlFor="phone" className="block text-sm text-muted-foreground mb-1">Phone</label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                  className="bg-white border-border"
-                  placeholder="Optional"
-                />
-              </div>
-              <div className="sm:col-span-2 flex gap-2 justify-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setEditing(false)
-                    setForm({ name: profile?.name ?? '', phone: profile?.phone ?? '' })
-                  }}
-                  className="text-muted-foreground hover:text-ink"
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={saving} className="bg-navy text-white hover:bg-navy-deep rounded-full">
-                  {saving ? 'Saving...' : 'Save'}
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <dl className="grid sm:grid-cols-3 gap-4 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Name</dt>
-                <dd className="mt-1">{profile?.name || '—'}</dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-muted-foreground">Email</dt>
-                <dd className="mt-1 truncate">{profile?.email || user.email}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Phone</dt>
-                <dd className="mt-1">{profile?.phone || '—'}</dd>
-              </div>
-            </dl>
-          )}
-        </div>
+        )}
 
         {data && (
-          <div className="grid md:grid-cols-2 gap-6">
-            <Section title="My RSVPs" icon={Calendar} count={data.rsvps.length} empty="You haven't RSVP'd to any events yet." action={{ label: 'Events', href: '/events' }}>
-              {data.rsvps.map((e) => (
-                <div key={e.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{e.title}</p>
-                    <p className="text-sm text-muted-foreground flex items-center gap-1">
-                      {fmtDate(e.date)}
-                      {e.location && (
-                        <>
-                          <span>·</span>
-                          <MapPin className="w-3 h-3" />
-                          <span className="truncate">{e.location}</span>
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  {new Date(e.date).getTime() < now && <StatusPill status="past" />}
-                </div>
-              ))}
-            </Section>
-
-            <Section title="My Bands" icon={Users} count={data.bands.length} empty="You haven't joined a band yet." action={{ label: 'Bands', href: '/bands' }}>
-              {data.bands.map((b) => (
-                <div key={b.id} className="py-3 flex items-center justify-between gap-3">
-                  {b.slug ? (
-                    <Link href={`/bands/${b.slug}`} className="font-medium hover:underline truncate">{b.name}</Link>
-                  ) : (
-                    <span className="font-medium truncate">{b.name}</span>
-                  )}
-                  <StatusPill status={b.role} />
-                </div>
-              ))}
-            </Section>
-
-            <Section title="Prayer Requests" icon={Heart} count={data.prayers.length} empty="No prayer requests yet." action={{ label: 'New', href: '/prayer-request' }}>
-              {data.prayers.map((p) => (
-                <div key={p.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm line-clamp-2">{p.request}</p>
-                    <p className="text-xs text-muted-foreground mt-1 capitalize">{p.category} · {fmtDate(p.created_at)}</p>
-                  </div>
-                  <StatusPill status={p.status} />
-                </div>
-              ))}
-            </Section>
-
-            <Section title="Counseling" icon={MessageCircle} count={data.counseling.length} empty="No counseling requests." action={{ label: 'Request', href: '/counseling' }}>
-              {data.counseling.map((c) => (
-                <div key={c.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium capitalize">{c.service_type} counseling</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Requested {fmtDate(c.created_at)}
-                      {c.appointment_date && ` · Appointment ${fmtDate(c.appointment_date)}`}
-                    </p>
-                  </div>
-                  <StatusPill status={c.status} />
-                </div>
-              ))}
-            </Section>
-
-            <Section title="Volunteer Applications" icon={HandHeart} count={data.volunteering.length} empty="No volunteer applications.">
-              {data.volunteering.map((v) => (
-                <div key={v.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{v.role}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {v.committee_name ? `${v.committee_name} · ` : ''}{fmtDate(v.created_at)}
-                    </p>
-                  </div>
-                  <StatusPill status={v.status} />
-                </div>
-              ))}
-            </Section>
-
-            <Section title="Orders" icon={ShoppingBag} count={data.orders.length + registrations.length} empty="No merch orders yet." action={{ label: 'Shop', href: '/merch' }}>
-              {registrations.map((r) => (
-                <div key={r.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium">{r.call?.title ?? 'Merch'} · K{(Number(r.unit_price_zmw) * r.quantity).toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{[`${r.quantity}×`, r.size, r.color].filter(Boolean).join(' ')} · {fmtDate(r.created_at)}</p>
-                  </div>
-                  <StatusPill status={r.status} />
-                </div>
-              ))}
-              {data.orders.map((o) => (
-                <div key={o.id} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium">
-                      {o.reference} · K{Number(o.total_zmw).toFixed(2)}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                      {(Array.isArray(o.items) ? o.items : [])
-                        .map((i) => `${i.quantity}× ${i.name}${i.size ? ` (${i.size})` : ''}`)
-                        .join(', ')}
-                      {' · '}{fmtDate(o.created_at)}
-                    </p>
-                  </div>
-                  <StatusPill status={o.status} />
-                </div>
-              ))}
-            </Section>
+          <div className="grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
+            <div className="min-w-0 space-y-5">
+              <NextUp rsvps={data.rsvps} />
+              <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {ACTIONS.map(({ label, href, icon: Icon }) => (
+                  <Link key={href} href={href} className={cn(cardClass, cardHoverClass, 'flex flex-col gap-5 p-4 font-semibold leading-tight text-navy-deep')}>
+                    <Icon className="h-6 w-6 text-navy" strokeWidth={1.75} />
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <Requests items={toRequests(data, merch)} />
+            </div>
+            <div className="min-w-0 space-y-5">
+              <Bands bands={data.bands} />
+              <MyDetails userId={user.id} name={name} email={profile?.email || user.email || ''} phone={profile?.phone ?? ''} membership={membership} onSaved={refreshProfile} />
+            </div>
           </div>
         )}
 
-        {!data && !dataError && (
-          <div className="grid md:grid-cols-2 gap-6 animate-pulse">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-40 rounded-xl bg-white" />
-            ))}
-          </div>
-        )}
-
-        {/* Contact Support */}
-        <div className="rounded-xl bg-gradient-to-r from-navy/30 to-navy/10 ring-1 ring-navy/30 p-6">
-          <h2 className="font-semibold mb-2">Need Help?</h2>
-          <p className="text-muted-foreground text-sm mb-4">
-            Contact the ministry team for support or questions about your membership.
-          </p>
-          <Button asChild className="bg-navy text-white hover:bg-navy-deep rounded-full">
-            <Link href="/support">Contact Ministry Team</Link>
-          </Button>
-        </div>
-      </div>
+        <p className="pt-4 text-center text-sm text-muted-foreground">
+          Only you and PCM leaders can see your photo and details. <Link href="/#contact" className="font-semibold text-navy underline underline-offset-4">Need help?</Link>
+        </p>
+      </main>
     </div>
   )
 }

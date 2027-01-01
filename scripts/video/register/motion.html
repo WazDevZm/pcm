@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CBU SDA PCM register video (open with #tall for vertical)</title>
+<style>
+@font-face{font-family:J;src:url(jakarta.woff2);font-weight:200 800}
+:root{--navy:#0f2d6e;--deep:#0a1f4d;--soft:#e8edf7;--gold:#d9a441;--lin:#fafbfc}
+*{box-sizing:border-box;margin:0}html{overflow:hidden}body{background:#fff}
+#stage{position:relative;overflow:hidden;font-family:J,sans-serif;color:var(--deep);width:1920px;height:1080px}
+.tall #stage{width:1080px;height:1920px}
+.s,.p{position:absolute}.s{inset:0;overflow:hidden}
+.b{position:absolute;padding:.55em .85em;border-radius:1.1em 1.1em 1.1em .25em;background:var(--soft);font-weight:700;letter-spacing:-.025em;white-space:nowrap;transform-origin:0 100%}
+.b.r{border-radius:1.1em 1.1em .25em 1.1em;transform-origin:100% 100%}
+.h{font-weight:700;letter-spacing:-.05em;line-height:1.04;white-space:nowrap}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .08em .2em;margin:0 -.08em -.2em}.w>i{display:inline-block;font-style:normal}
+.y{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:.7em;background:var(--gold);color:var(--deep);border-radius:9em;font-weight:700;letter-spacing:-.02em;padding:.32em .36em .32em 1em;white-space:nowrap}
+.btn b{width:1.75em;height:1.75em;border-radius:50%;background:#fff;display:grid;place-items:center}
+.btn svg{width:.95em;height:.95em}
+#card{border-radius:56px;background:var(--deep);color:#fff;padding:52px;width:680px;left:1090px;top:330px}
+.br{display:flex;align-items:center;gap:22px;font-size:46px;font-weight:700;letter-spacing:-.04em}.br img{height:92px}
+.tall #card{left:80px;width:920px;top:1200px}
+#B{background:var(--navy);color:#fff}#hb{left:0;right:0;text-align:center;top:190px;font-size:196px}
+.tall #hb{top:560px;font-size:176px}
+#hl{position:relative;display:inline-block;padding:0 .2em .1em;margin:.1em 0 0 .14em}.tall #hl{margin-left:0}#hbg{inset:0;background:#fff;border-radius:80px 80px 18px 80px}
+#sel{border:4px solid #fff;background:#ffffff22}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+#cb{left:0;right:0;top:760px;font-size:42px}.tall #cb{top:1200px;left:90px;right:90px}
+.chips span{padding:.5em 1em;border-radius:3em;background:var(--deep);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+#C{background:var(--deep);color:#fff}.ph{overflow:hidden;left:800px;right:0;top:0;bottom:0}.tall .ph{left:0;top:0;bottom:620px}
+.ph div{position:absolute;inset:0;background-size:cover}
+.ct{left:100px;top:0;bottom:0;width:680px;display:flex;flex-direction:column;justify-content:center;font-size:128px}
+.tall .ct{left:80px;width:940px;top:1300px;bottom:290px;font-size:138px;justify-content:flex-start;padding-top:70px}
+#D{background:var(--gold)}#hd{left:110px;top:230px;font-size:148px}.tall #hd{left:80px;top:300px;font-size:142px}
+#cd{left:1010px;width:800px;top:220px;justify-content:flex-start;font-size:46px}.tall #cd{left:80px;width:940px;top:720px;font-size:54px}
+#cd span{background:#fff}
+#E{background:var(--soft)}#he{left:110px;top:300px;font-size:118px}.tall #he{left:80px;top:190px;font-size:116px}
+#se{left:110px;top:715px;font-size:38px;font-weight:500;opacity:.8}.tall #se{display:none}
+#form{left:990px;top:70px;width:800px;height:940px;border-radius:52px;background:#fff;box-shadow:0 60px 110px -50px #0a1f4d88;padding:44px 50px}
+.tall #form{left:80px;top:620px;width:920px;height:1070px;padding:56px 58px}
+.f{margin-bottom:19px}.f label{display:block;font-size:25px;font-weight:700;margin-bottom:9px}.tall .f label{font-size:29px}.tall .f{margin-bottom:24px}
+.f div{height:74px;border-radius:20px;border:3px solid #dfe4ee;font-size:30px;font-weight:600;display:flex;align-items:center;padding:0 24px;letter-spacing:-.02em}.tall .f div{height:88px;font-size:35px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#menu{left:0;right:0;top:calc(100% + 8px);background:#fff;border-radius:22px;box-shadow:0 30px 60px -20px #0a1f4d88,0 0 0 3px #dfe4ee;padding:10px;transform-origin:50% 0}#menu p{font-size:29px;font-weight:600;letter-spacing:-.02em;padding:13px 18px;border-radius:14px}.tall #menu p{font-size:34px;padding:16px 22px}.pl{display:flex;gap:12px}.pl span{border:3px solid #dfe4ee;border-radius:50px;padding:13px 24px;font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.tall .pl span{font-size:31px;padding:16px 28px}
+#join{position:absolute;left:50px;right:50px;bottom:44px;height:96px;font-size:36px;justify-content:center;padding:0}.tall #join{left:58px;right:58px;bottom:56px;height:116px;font-size:42px}
+#toast{left:1390px;top:500px;z-index:3;box-shadow:0 40px 80px -30px #0a1f4d99;background:var(--deep);color:#fff;border-radius:34px;padding:28px 44px;font-size:42px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:22px;white-space:nowrap}
+.tall #toast{left:540px;top:1070px;font-size:52px}#toast b{width:1.3em;height:1.3em;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font-size:.9em}
+#F{background:var(--deep);color:#fff}#sh{height:220px;left:110px;top:100px}.tall #sh{height:330px;left:80px;top:300px}
+#hf{left:110px;top:365px;font-size:190px}.tall #hf{left:80px;top:700px;font-size:220px}
+#url{left:110px;top:825px;font-size:58px}.tall #url{left:80px;top:1240px;font-size:76px}
+#sf{left:114px;top:985px;font-size:32px;font-weight:500;opacity:.75;white-space:nowrap}.tall #sf{left:84px;top:1475px;font-size:40px}
+#qr{left:1270px;top:270px;width:540px;border-radius:52px;background:#fff;padding:52px}#qr img{display:block;width:100%}.tall #qr{display:none}
+#cur{left:0;top:0;transform-origin:0 0}#cur span{position:absolute;left:52px;top:58px;background:var(--gold);color:var(--deep);font-size:24px;font-weight:700;padding:7px 17px;border-radius:6px 20px 20px 20px}
+</style></head><body><div id="stage">
+<div class="s" id="A" style="background:var(--lin)"><div class="s" id="Ap"></div>
+ <div class="p" id="card"><div class="br"><img src="../../../public/pcm-shield.png" alt="">CBU SDA PCM</div><div style="font-size:36px;font-weight:500;margin:34px 0 36px;opacity:.85">New at CBU? Start here.</div><div class="btn" id="go" style="font-size:44px">Join the family<b class="ar"></b></div></div></div>
+<div class="s" id="B"><div class="p h" id="hb"><span class="w"><i>Uni&nbsp;life</i></span> <span class="w"><i>is</i></span><br><span class="w"><i>better</i></span><br id="lb"><span id="hl"><span class="p" id="hbg"></span><span class="w"><i id="hlt">together.</i></span></span></div><div class="p" id="sel"></div><div class="p chips" id="cb"></div></div>
+<div class="s" id="C"></div>
+<div class="s" id="D"><div class="p h" id="hd"><span class="w"><i>Nine teams.</i></span><br><span class="w"><i>One is yours.</i></span></div><div class="p chips" id="cd"></div></div>
+<div class="s" id="E"><div class="p h" id="he"><span class="w"><i>Register in</i></span><br><span class="w"><i>about two</i></span><br class="l3"><span class="w"><i>minutes.</i></span></div><div class="p" id="se">Any programme. Any background.</div>
+ <div class="p" id="form"><div class="f"><label>Full name</label><div id="f0"></div></div><div class="f"><label>School</label><div id="f1"></div></div><div class="f" style="position:relative;z-index:2"><label>Programme</label><div id="f4"></div><section class="p" id="menu"></section></div><div class="two"><div class="f"><label>Year of study</label><div id="f2"></div></div><div class="f"><label>I stay in</label><div id="f3"></div></div></div><div class="f"><label>Bands you’d like to try</label><section class="pl"><span id="p1">Creativity &amp; Arts</span><span>Bible Study</span><span>Health</span></section></div><div class="btn" id="join"><em style="font-style:normal">Join PCM</em><b class="ar"></b></div></div>
+ <div class="p" id="toast"><b>✓</b>You’re in! Welcome to PCM</div></div>
+<div class="s" id="F"><img class="p" id="sh" src="../../../public/pcm-shield.png" alt=""><div class="p h" id="hf"><span class="w"><i>Register</i></span><br><span class="w"><i class="y">today.</i></span></div><div class="p btn" id="url">cbupcm.online<b class="ar"></b></div><div class="p" id="sf">CBU SDA PCM · Free for every student</div><div class="p" id="qr"><img src="qr.svg" alt=""></div></div>
+<div class="p" id="rip" style="left:0;top:0"></div><div class="p" id="cur"><svg width="72" height="80" viewBox="0 0 38 42" style="filter:drop-shadow(0 8px 10px #0a1f4d66)"><path d="M3 3L33 17.5L19.5 21.5L13 34Z" fill="#d9a441" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span>You</span></div>
+</div><script>
+const T=location.hash.includes("tall");document.documentElement.classList.toggle("tall",T);
+const W=T?1080:1920,H=T?1920:1080,$=i=>document.getElementById(i),Q=s=>[...document.querySelectorAll(s)],cl=x=>Math.max(0,Math.min(1,x));
+const E={o:x=>1-(1-x)**4,io:x=>x<.5?8*x**4:1-(-2*x+2)**4/2,b:x=>1+2.7*(x-1)**3+1.7*(x-1)**2};
+const P=(t,a,d,e="o")=>E[e](cl((t-a)/d)),mix=(a,b,p)=>a+(b-a)*p,st=(e,o)=>Object.assign((typeof e=="string"?$(e):e).style,o),show=(e,o)=>st(e,{opacity:o,visibility:o<=0?"hidden":"visible"});
+const pop=(e,t,a,s=.4)=>{show(e,cl((t-a)/.1));st(e,{transform:`scale(${mix(s,1,P(t,a,.5,"b"))})`})};
+const words=(sel,t,a,g)=>Q(sel+" .w>i").forEach((e,i)=>{const p=P(t,a+i*g,.7);st(e,{opacity:p>0?1:0,transform:`translateY(${(1-p)*118}%) rotate(${(1-p)*7}deg)`})});
+const hit=(t,c)=>1-.07*Math.sin(Math.PI*cl((t-c+.05)/.28));
+const wipe=(id,t,a,[x,y],end,d=.6)=>{show(id,t>=a&&t<end?1:0);st(id,{clipPath:t<a+d?`circle(${P(t,a,d,"io")*2250}px at ${x}px ${y}px)`:"none"})};
+Q(".ar").forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#0a1f4d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
+if(!T)$("lb").remove();
+const ASK=T?[["I don’t know anyone here",80,250,56],["Where’s Bible study?",335,400,60],["What time is Sabbath?",80,560,54],["Can someone pray for me?",200,712,58],["Which band can I join?",80,872,54],["How do I join??",430,1020,66]]:[["I don’t know anyone here",120,120,52],["Where’s Bible study?",380,268,56],["What time is Sabbath?",150,420,50],["Can someone pray for me?",280,566,54],["Which band can I join?",120,718,50],["How do I join??",480,862,64]];
+$("Ap").innerHTML=ASK.map((a,i)=>`<div class="b ${i%2?"r":""}" style="left:${a[1]}px;top:${a[2]}px;font-size:${a[3]}px">${a[0]}</div>`).join("");
+$("cb").innerHTML=["Worship","Bible study","Bands","Prayer","Merch"].map(x=>`<span>${x}</span>`).join("");
+const BN=["Bible Study","Witnessing","Welfare","Health","Creativity & Arts","Stu-MM","Education","Publicity","Catering"];$("cd").innerHTML=BN.map(x=>`<span>${x}</span>`).join("");
+const PH=[["Slider/KCM_0549.jpg","62% 40%",["Real","friends."]],["Slider/KCM_0799.jpg","50% 50%",["Real","faith."]],["Slider/KCM_0681.jpg",T?"42% 50%":"40% 50%",["A place to","be yourself."]]];
+$("C").innerHTML=PH.map(x=>`<div class="s pg" style="background:var(--deep)"><div class="p ph"><div style="background-image:url(../../../public/${x[0]});background-position:${x[1]}"></div></div><div class="p h ct" style="${x[2][0].length>5?`font-size:${T?138:112}px`:""}"><span><span class="w"><i>${x[2][0]}</i></span><br><span class="w"><i class="y">${x[2][1]}</i></span></span></div></div>`).join("");
+let K,C={},bx;const CK=[3.5,14,15.6,16.75,17.25,17.75,18.25,18.75,19.25,20,25];const MN=["Civil Engineering","Mechanical Engineering","Mechatronics Engineering"];$("menu").innerHTML=MN.map(x=>`<p>${x}</p>`).join("");
+function init(){
+ const c=(e,fx=.5,fy=.5)=>{const r=(typeof e=="string"?$(e):e).getBoundingClientRect();return[r.left+r.width*fx,r.top+r.height*fy]};
+ const r=$("hl").getBoundingClientRect();bx={l:r.left-8,t:r.top-4,r:r.right+8,b:r.bottom+8};
+ C={go:c("go",.8,.6),band:c($("cd").children[4],.6,.6),join:c("join",.6,.6),url:c("url",.75,.6)};
+ const off=T?[900,1750]:[1500,960];
+ K=[[0,...off],[1,off[0]-120,off[1]-40],[2.4,off[0]-20,off[1]-90],[3.35,...C.go],[3.7,...C.go],[4.6,W*.7,H*.75],[5.2,bx.l,bx.t],[5.3,bx.l,bx.t],[5.95,bx.r,bx.b],[6.2,bx.r,bx.b],[7.4,W*.75,H*.8],[8.2,W*.9,H*1.1],[12.2,W*.9,H*1.1],[13.0,...c($("cd").children[0])],[13.35,...c($("cd").children[2])],[13.9,...C.band],[14.4,...C.band],[15.5,...c("f0",.5,.6)],[16.35,...c("f0",.7,.7)],[16.68,...c("f1",.8,.6)],[16.85,...c("f1",.8,.6)],[17.18,...c("f4",.8,.6)],[17.32,...c("f4",.8,.6)],[17.68,...c($("menu").children[1],.7,.6)],[17.85,...c($("menu").children[1],.7,.6)],[18.18,...c("f2",.7,.6)],[18.35,...c("f2",.7,.6)],[18.68,...c("f3",.75,.6)],[18.85,...c("f3",.75,.6)],[19.18,...c("p1",.6,.6)],[19.4,...c("p1",.6,.6)],[19.9,...C.join],[20.3,...C.join],[21.4,C.join[0]+60,C.join[1]-60],[22.6,W*.8,H*.88],[24.0,W*.7,H*.85],[24.9,...C.url],[25.4,...C.url],[26.6,C.url[0]+(T?90:230),C.url[1]+(T?230:20)],[40,C.url[0]+(T?90:230),C.url[1]+(T?230:20)]];
+}
+function cur(t){let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],p=E.io(cl((t-a[0])/(b[0]-a[0]))),dx=b[1]-a[1],dy=b[2]-a[2],d=Math.hypot(dx,dy),c=a[0]==5.3?0:Math.sin(Math.PI*p)*Math.min(80,d*.12);return[a[1]+dx*p+(d?-dy/d*c:0),a[2]+dy*p+(d?dx/d*c:0)]}
+window.DUR=28;
+window.seek=t=>{
+ // A: what a new student is thinking
+ show("A",t<4.3?1:0);[...$("Ap").children].forEach((e,i)=>{pop(e,t,i*.5-.45);e.style.transform+=` translateY(${Math.sin(t*2+i)*5}px)`});
+ {const p=P(t,.75,.7,"b");st("card",{opacity:cl((t-.75)/.15),transform:`translateY(${(1-p)*160}px)`});st("go",{transform:`scale(${hit(t,3.5)*(1+(t>2.5&&t<3.4?.02*Math.sin(t*4*Math.PI):0))})`})}
+ // B: the drop, on 4.0
+ wipe("B",t,3.55,C.go,8.6,.6);words("#hb",t,3.95,.25);
+ {const s=P(t,5.3,.65,"io"),on=t>6;st("sel",{left:bx.l+"px",top:bx.t+"px",width:(bx.r-bx.l)*s+"px",height:(bx.b-bx.t)*s+"px",opacity:t>5.3?1-P(t,6,.2):0});st("hbg",{opacity:on?1:0,transform:`scale(${mix(.8,1,P(t,6,.5,"b"))})`});st("hlt",{color:on?"#0f2d6e":"#fff"});st("hl",{transform:`scale(${1+.06*Math.sin(Math.PI*cl((t-6)/.45))})`})}
+ [...$("cb").children].forEach((e,i)=>{const a=6.25+i*.125;st(e,{opacity:cl((t-a)/.12),transform:`translateY(${(1-P(t,a,.5,"b"))*60}px)`})});
+ // C: real people, cut on the beat
+ show("C",t>=7.7&&t<12.7?1:0);Q(".pg").forEach((e,i)=>{const a=[7.7,9.2,10.45][i],p=P(t,a,.6,"io");show(e,t>=a?1:0);st(e,{clipPath:p<1?`inset(${(1-p)*100}% 0 0 0)`:"none"});st(e.querySelector(".ph>div"),{transform:`scale(${1.13-.03*(t-a)})`});e.querySelectorAll(".w>i").forEach((w,j)=>{const q=P(t,a+.28+j*.14,.6);st(w,{opacity:q>0?1:0,transform:`translateY(${(1-q)*118}%)`})})});
+ // D: nine teams
+ wipe("D",t,11.75,[W*.5,H],15.4);words("#hd",t,12,.25);
+ [...$("cd").children].forEach((e,i)=>{const a=12.25+i*.0625,on=i==4&&t>14,hv=(i==0&&t>12.95&&t<13.2)||(i==2&&t>13.25&&t<13.5);st(e,{opacity:cl((t-a)/.1),background:on?"#0a1f4d":hv?"#fbf3e2":"#fff",color:on?"#fff":"#0a1f4d",transform:`translateY(${(1-P(t,a,.5,"b"))*90}px) scale(${i==4?hit(t,14)*(1+.04*P(t,14,.4,"b")):1})`})});
+ // E: the real form
+ wipe("E",t,14.45,C.band,22.3);words("#he",t,14.9,.13);st("se",{opacity:.8*P(t,15.4,.5)});
+ {const p=P(t,14.85,.8,"b");st("form",{opacity:cl((t-14.85)/.15),transform:`translateY(${(1-p)*240}px) rotate(${(1-p)*3}deg)`})}
+ const nm="Mutinta Phiri",n=Math.floor(cl((t-15.7)/.7)*nm.length),fc=t>15.6&&t<16.7;$("f0").innerHTML=nm.slice(0,n)+(fc&&(n<nm.length||t%.5<.25)?'<u style="width:3px;height:1.2em;background:#0f2d6e;margin-left:4px"></u>':"");
+ [["f1",16.75,"School of Engineering","Choose your school"],["f4",17.75,MN[1],t>16.75?"Choose your programme":"Choose your school first"],["f2",18.25,"Year 1","Choose"],["f3",18.75,"Campus hostel","Choose"]].forEach(([id,a,v,h])=>{const on=t>=a;$(id).textContent=on?v:h;st(id,{color:on?"#0a1f4d":"#5b6472",borderColor:t>a-.1&&t<a+.5?"#0f2d6e":"#dfe4ee",transform:`scale(${hit(t,a)})`})});st("f0",{borderColor:fc?"#0f2d6e":"#dfe4ee"});
+ {const p=P(t,17.25,.3,"b"),q=cl((t-17.8)/.12);show("menu",t>17.25?1-q:0);st("menu",{transform:`scaleY(${mix(.6,1,p)})`});[...$("menu").children].forEach((e,i)=>st(e,{background:i==1&&t>17.55?"#e8edf7":"transparent"}))}
+ {const on=t>19.25;st("p1",{background:on?"#0f2d6e":"#fff",color:on?"#fff":"#0a1f4d",borderColor:on?"#0f2d6e":"#dfe4ee",transform:`scale(${hit(t,19.25)})`})}
+ st("join",{transform:`scale(${hit(t,20)})`});{const p=P(t,20.45,.55,"b");st("toast",{opacity:cl((t-20.45)/.1),transform:`translate(-50%,-50%) scale(${mix(.5,1,p)})`});[...$("form").children].forEach(e=>st(e,{opacity:1-.78*P(t,20.4,.3)}))}
+ // F: the ask
+ wipe("F",t,21.6,C.join,99);{const p=P(t,21.95,.7,"b");st("sh",{opacity:cl((t-21.95)/.1),transform:`scale(${mix(.3,1,p)}) rotate(${(1-p)*-20}deg)`})}
+ words("#hf",t,22.45,.25);{const p=P(t,23.45,.6,"b"),k=P(t,25,.9);st("url",{opacity:cl((t-23.45)/.1),transform:`translateY(${(1-p)*120}px) scale(${hit(t,25)})`,boxShadow:`0 0 0 ${k*60}px rgba(217,164,65,${t>25?.35*(1-k):0})`})}
+ st("sf",{opacity:.75*P(t,24,.5)});{const p=P(t,23.95,.6,"b");st("qr",{opacity:cl((t-23.95)/.1),transform:`translateX(${(1-p)*300}px) rotate(${(1-p)*8}deg)`})}
+ // cursor
+ const c=cur(t),v=cur(Math.max(0,t-.03));let pr=(t>5.3&&t<5.95)?.7:0;for(const k of CK)pr=Math.max(pr,Math.sin(Math.PI*cl((t-k+.09)/.26)));
+ st("cur",{transform:`translate(${c[0]}px,${c[1]}px) rotate(${Math.max(-14,Math.min(14,(c[0]-v[0])*.22))}deg) scale(${1-.17*pr})`});
+ $("rip").innerHTML=CK.map(k=>{const q=cl((t-k)/.6);if(q<=0||q>=1)return"";const[x,y]=cur(k),r=E.o(q)*200;return`<div class="p" style="left:${x-r/2}px;top:${y-r/2}px;width:${r}px;height:${r}px;border-radius:50%;border:${7*(1-q)+1}px solid rgba(${k==25||k==3.5||k==14||k==20?"255,255,255":"217,164,65"},${1-q})"></div>`}).join("");
+};
+window.ready=(async()=>{await document.fonts.load("700 40px J");await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));await Promise.all(PH.map(x=>{const i=new Image;i.src="../../../public/"+x[0];return i.decode()}));init();seek(0)})();
+if(!location.hash.includes("render"))ready.then(()=>{const z=performance.now(),f=()=>{seek((performance.now()-z)/1000%DUR);requestAnimationFrame(f)};f()});
+</script></body></html>

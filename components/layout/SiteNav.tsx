@@ -65,7 +65,7 @@ const navGroups: Record<'bands' | 'ministry' | 'discover', { label: string; item
       { name: 'Programs', href: '/programs', description: 'Worship, study & fellowship', icon: Sparkles },
       { name: 'Prayer request', href: '/prayer-request', description: 'Named or anonymous', icon: Heart },
       { name: 'Counseling', href: '/counseling', description: 'Confidential pastoral care', icon: MessagesSquare },
-      { name: 'Get involved', href: '/support', description: 'Volunteer & give', icon: HandHeart },
+      { name: 'Get involved', href: '/support', description: 'Coming soon', icon: HandHeart },
     ],
   },
   discover: {
@@ -389,7 +389,7 @@ function Brand() {
       className="flex items-center gap-3 shrink-0 min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold"
       aria-label={`${BRAND.name} home`}
     >
-      <PcmLogo tone="onDark" priority />
+      <PcmLogo tone="onDark" priority theme />
     </Link>
   )
 }
@@ -453,7 +453,7 @@ export function SiteNav() {
         onPointerLeave={() => setHover(false)}
         onFocus={(e) => e.target.matches(':focus-visible') && setHover(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHover(false)}
-        className="island-in pointer-events-auto flex h-16 w-full max-w-md items-center justify-between rounded-full bg-navy-deep/95 pl-4 pr-2.5 text-white shadow-[0_18px_40px_-16px_rgba(10,31,77,0.6)] ring-1 ring-white/10 backdrop-blur-md lg:w-auto lg:max-w-none"
+        className="island-in pointer-events-auto flex h-16 w-full max-w-md items-center sm:max-w-lg justify-between rounded-full bg-navy-deep/95 pl-4 pr-2.5 text-white shadow-[0_18px_40px_-16px_rgba(10,31,77,0.6)] ring-1 ring-white/10 backdrop-blur-md lg:w-auto lg:max-w-none"
       >
         <Brand />
 
@@ -477,10 +477,10 @@ export function SiteNav() {
           <MerchCartButton className="relative flex h-10 w-10 items-center justify-center rounded-full opacity-85 transition hover:bg-white/10 hover:opacity-100" />
           <AccountMenu />
           <Link
-            href={user ? '/support' : '/register'}
+            href={user ? '/bands' : '/register'}
             className="group ml-1 hidden h-11 items-center gap-2 whitespace-nowrap rounded-full bg-gold px-5 text-sm font-semibold text-ink transition-colors hover:bg-[#e4b457] lg:inline-flex"
           >
-            {user ? 'Get involved' : 'Join PCM'}
+            {user ? 'Find a band' : 'Join PCM'}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen} />

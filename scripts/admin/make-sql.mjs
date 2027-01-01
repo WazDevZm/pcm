@@ -6,9 +6,12 @@
  * Safe to run again: existing accounts get the passwords from credentials.local.json.
  *
  * With --new it also holds the whole database setup, for a brand-new empty project (run that once).
- * Without it, only migrations 006 to 010, for a project that is already set up.
+ * Without it, only migrations 006 to 012, for a project that is already set up.
  *
- *   node scripts/admin/make-sql.mjs [--new] [--rotate]
+ * With --only <email> it writes supabase/<name>-login.local.sql instead: the Music Committee row and that
+ * one login, leaving every other account and password alone.
+ *
+ *   node scripts/admin/make-sql.mjs [--new] [--rotate] [--only email]
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -17,9 +20,14 @@ import { root, withPasswords, writeHandover } from './accounts.mjs'
 const lit = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 const accounts = withPasswords({ rotate: process.argv.includes('--rotate') })
 const isNew = process.argv.includes('--new')
-const migration = (isNew
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null
+const chosen = accounts.filter((a) => !only || a.email === only)
+if (!chosen.length) throw new Error(`No login for ${only}`)
+const migration = (only
+  ? ['migrations/012_music_committee.sql']
+  : isNew
   ? ['setup.sql']
-  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql']
+  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql', 'migrations/011_member_photos.sql', 'migrations/012_music_committee.sql']
 )
   .map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8'))
   .join('\n')
@@ -76,22 +84,22 @@ const sql = `-- CBU SDA PCM: dashboards, bands and logins (PRIVATE — contains 
 -- Paste the whole file into Supabase → SQL Editor → New query → Run.${isNew ? ' For a new, empty project: run it once.' : ' Safe to run more than once.'}
 -- Generated ${new Date().toISOString()} by scripts/admin/make-sql.mjs
 
--- ════════════════ 1. ${isNew ? 'Full database setup' : 'Migrations 006 to 008'} ════════════════
+-- ════════════════ 1. ${only ? 'Music Committee' : isNew ? 'Full database setup' : 'Migrations 006 to 012'} ════════════════
 ${migration}
 
 -- ════════════════ 2. Dashboard logins ════════════════
-${accounts.map(userBlock).join('')}
+${chosen.map(userBlock).join('')}
 -- ════════════════ 3. Check ════════════════
 SELECT u.email, u.role, u.office, string_agg(c.slug, ', ') AS runs
 FROM public.users u
 LEFT JOIN public.band_admins ba ON ba.user_id = u.id
 LEFT JOIN public.committees c ON c.id = ba.committee_id
-WHERE u.email LIKE '%@cbupcm.online'
+WHERE u.email LIKE ${lit(only ?? '%@cbupcm.online')}
 GROUP BY 1, 2, 3
 ORDER BY 1;
 `
 
-const out = path.join(root, 'supabase/provision.local.sql')
+const out = path.join(root, only ? `supabase/${only.split('@')[0]}-login.local.sql` : 'supabase/provision.local.sql')
 fs.writeFileSync(out, sql, { mode: 0o600 })
 writeHandover(accounts)
-console.log(`✓ Wrote ${path.relative(root, out)} and CREDENTIALS.local.md for ${accounts.length} logins`)
+console.log(`✓ Wrote ${path.relative(root, out)} and CREDENTIALS.local.md (${chosen.length} of ${accounts.length} logins in the SQL)`)

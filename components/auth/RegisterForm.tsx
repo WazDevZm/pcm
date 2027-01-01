@@ -6,15 +6,16 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, MailCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/components/auth/AuthProvider'
+import { NewPasswordFields } from '@/components/auth/NewPasswordFields'
 import { PasswordField } from '@/components/auth/PasswordField'
 import { Button } from '@/components/ui/button'
 import { Notice, fieldClass, labelClass } from '@/components/ui/kit'
 import { DEFAULT_BANDS } from '@/lib/bands-data'
 import {
+  CBU_PROGRAMMES,
   CBU_SCHOOLS,
   CHURCH_STATUS_LABEL,
   GENDER_LABEL,
-  PROGRAMME_SUGGESTIONS,
   RESIDENCE_LABEL,
   YEARS_OF_STUDY,
   type ChurchStatus,
@@ -47,6 +48,10 @@ function Select({ name, placeholder, options, ...props }: { name: string; placeh
   )
 }
 
+/** Dropdown value for a programme CBU's lists don't have; the student types it instead */
+const NOT_LISTED = 'not-listed'
+const programmesIn = (school: string): readonly string[] => CBU_PROGRAMMES[school as keyof typeof CBU_PROGRAMMES] ?? []
+
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="border-t border-border pt-6">
@@ -67,6 +72,7 @@ export function RegisterForm({ forSomeoneElse = false }: { forSomeoneElse?: bool
   const profile = forSomeoneElse ? null : myProfile
   const [existing, setExisting] = useState<MemberDetails | null | undefined>(undefined)
   const [school, setSchool] = useState('')
+  const [programme, setProgramme] = useState('')
   const [residence, setResidence] = useState<ResidenceType | ''>('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -81,6 +87,7 @@ export function RegisterForm({ forSomeoneElse = false }: { forSomeoneElse?: bool
       .then((m) => {
         if (!active) return
         setSchool(m?.school ?? '')
+        setProgramme(!m ? '' : programmesIn(m.school).includes(m.programme) ? m.programme : NOT_LISTED)
         setResidence(m?.residence_type ?? '')
         setExisting(m)
       })
@@ -103,7 +110,7 @@ export function RegisterForm({ forSomeoneElse = false }: { forSomeoneElse?: bool
       student_number: text('student_number'),
       gender: text('gender') as Gender,
       school: text('school'),
-      programme: text('programme'),
+      programme: text('programme_other') || text('programme'),
       year_of_study: Number(text('year_of_study')),
       residence_type: text('residence_type') as ResidenceType,
       residence_name: text('residence_name') || null,
@@ -159,7 +166,8 @@ export function RegisterForm({ forSomeoneElse = false }: { forSomeoneElse?: bool
     return <p className="py-16 text-center text-muted-foreground">Loading…</p>
   }
 
-  const suggestions = PROGRAMME_SUGGESTIONS[school as keyof typeof PROGRAMME_SUGGESTIONS] ?? []
+  const programmes = programmesIn(school)
+  const typeProgramme = Boolean(school) && (programme === NOT_LISTED || programmes.length === 0)
 
   return (
     <div className="space-y-6">
@@ -176,29 +184,56 @@ export function RegisterForm({ forSomeoneElse = false }: { forSomeoneElse?: bool
           </Field>
           {!userId && (
             <>
-              <Field name="email" label="Email">
+              <Field name="email" label="Email" className={forSomeoneElse ? undefined : 'sm:col-span-2'}>
                 <input id="email" name="email" type="email" required autoComplete="email" autoCapitalize="none" className={fieldClass} />
               </Field>
-              <PasswordField
-                label={forSomeoneElse ? 'Temporary password' : 'Create a password'}
-                autoComplete="new-password"
-                minLength={8}
-                hint={forSomeoneElse ? 'At least 8 characters. Give it to the member; they can reset it.' : 'At least 8 characters'}
-              />
+              {forSomeoneElse ? (
+                <PasswordField
+                  label="Temporary password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  hint="At least 8 characters. Give it to the member; they can reset it."
+                />
+              ) : (
+                <NewPasswordFields label="Create a password" confirmLabel="Confirm password" className="sm:col-span-2" />
+              )}
             </>
           )}
         </Group>
 
         <Group title="Your studies at CBU">
           <Field name="school" label="School" className="sm:col-span-2">
-            <Select name="school" required placeholder="Choose your school" options={CBU_SCHOOLS.map((s) => [s, s] as const)} value={school} onChange={(e) => setSchool(e.target.value)} />
+            <Select name="school" required placeholder="Choose your school" options={CBU_SCHOOLS.map((s) => [s, s] as const)} value={school} onChange={(e) => { setSchool(e.target.value); setProgramme('') }} />
           </Field>
-          <Field name="programme" label="Programme" className="sm:col-span-2">
-            <input id="programme" name="programme" required maxLength={160} list="programmes" autoComplete="off" placeholder="What are you studying?" defaultValue={existing?.programme ?? ''} className={fieldClass} />
-            <datalist id="programmes">
-              {suggestions.map((p) => <option key={p} value={p} />)}
-            </datalist>
-          </Field>
+          {(!school || programmes.length > 0) && (
+            <Field name="programme" label="Programme" className="sm:col-span-2">
+              <Select
+                name="programme"
+                required
+                disabled={!school}
+                placeholder={school ? 'Choose your programme' : 'Choose your school first'}
+                options={[...programmes.map((p) => [p, p] as const), [NOT_LISTED, 'My programme isn’t listed']]}
+                value={programme}
+                onChange={(e) => setProgramme(e.target.value)}
+              />
+            </Field>
+          )}
+          {typeProgramme && (
+            <Field name="programme_other" label={programmes.length > 0 ? 'Type your programme' : 'Programme'} className="sm:col-span-2">
+              <input
+                id="programme_other"
+                name="programme_other"
+                required
+                maxLength={160}
+                autoComplete="off"
+                placeholder="What are you studying?"
+                pattern=".*\S.*"
+                title="Type the name of your programme"
+                defaultValue={existing?.school === school ? existing.programme : ''}
+                className={fieldClass}
+              />
+            </Field>
+          )}
           <Field name="student_number" label="Student number">
             <input id="student_number" name="student_number" required minLength={4} maxLength={30} autoComplete="off" defaultValue={existing?.student_number ?? ''} className={fieldClass} />
           </Field>
