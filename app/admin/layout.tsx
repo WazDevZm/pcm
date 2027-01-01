@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
+  BarChart3,
   BookOpen,
   Calendar,
   Contact,
@@ -39,7 +40,10 @@ type NavItem = { name: string; href: string; icon: LucideIcon; access: Access }
 const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: 'Overview',
-    items: [{ name: 'Dashboard', href: '/admin', icon: LayoutDashboard, access: 'content' }],
+    items: [
+      { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, access: 'content' },
+      { name: 'Reports', href: '/admin/reports', icon: BarChart3, access: 'leader' },
+    ],
   },
   {
     label: 'Website content',

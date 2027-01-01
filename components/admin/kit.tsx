@@ -45,7 +45,7 @@ export function StatusTabs<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="mb-6 flex gap-2 overflow-x-auto pb-1" role="tablist">
+    <div className="mb-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap" role="tablist">
       {options.map((o) => (
         <button
           key={o}

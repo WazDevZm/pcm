@@ -33,6 +33,6 @@ next-env.d.ts
 *.local.json
 *.local.sql
 *.local.pdf
-reports/
+/reports/
 scripts/video/node_modules/
 scripts/video/out/

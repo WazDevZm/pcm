@@ -35,9 +35,9 @@ presentation/ Team intro deck (pre-redesign)
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor → New query**, paste the whole of `supabase/setup.sql`, and click **Run**. It creates every table, security rule, trigger and the `media` storage bucket, and adds the eleven bands and committees. It’s meant for a new, empty project.
-   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`012`. If you’d rather run them one at a time, use that order.
+   - `setup.sql` combines `schema.sql`, `migrations/002`–`004`, `seed-bands.sql` and `migrations/006`–`013`. If you’d rather run them one at a time, use that order.
    - Existing project (set up before 25 Oct 2026)? Run `supabase/migrations/006_leadership_and_publicity.sql` once, or `npm run provision`.
-   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql`, `010_merch_calls.sql`, `011_member_photos.sql` and `012_music_committee.sql` from `supabase/migrations/`, in that order.
+   - Set up before 31 Dec 2026? Run `007_member_directory.sql`, `008_merch_store.sql`, `009_api_access.sql`, `010_merch_calls.sql`, `011_member_photos.sql`, `012_music_committee.sql` and `013_elder_office.sql` from `supabase/migrations/`, in that order.
    - Every query fails with *"permission denied for table"*? Run `supabase/migrations/009_api_access.sql` once.
    - Optional: run `supabase/seed.sql` afterwards for sample posts and events to test with.
    - Ran `setup.sql` before 18 Oct 2026 and see *"infinite recursion detected in policy"*? Run `supabase/migrations/005_fix_policy_recursion.sql` once.
@@ -103,6 +103,7 @@ Pull to refresh or reopen the app. **More → Leadership → Admin dashboard** w
 |---|---|---|
 | **Developer** | `role = admin`, `office = developer` | `/admin` plus **Developer** (system checks) |
 | **PCM Chairperson / Vice Chairperson** | `role = admin`, `office = chairperson` / `vice_chairperson` | `/admin`: every queue, plus oversight of all bands and their heads |
+| **PCM Elder** | `role = admin`, `office = elder` | `/admin` opens the reports dashboard (also at `/admin/reports` for every leader): charts, lists, PDF reports and CSV downloads |
 | **Leaders** | `role = leader` | `/admin` (content, care queues, orders) |
 | **Band / committee heads** | a `band_admins` row (assign under *Admin → Bands & committees*) | `/band-admin/<band>`: announcements, events, details, members |
 | **Publicity Committee heads** | head of `publicity-committee` | also `/admin` with **website content only**: posts, events, gallery, resources (what the landing page and app show) |

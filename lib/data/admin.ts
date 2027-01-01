@@ -291,7 +291,7 @@ export async function getBandCounts(bandId: string): Promise<{ members: number |
   }
 }
 
-export type Office = 'developer' | 'chairperson' | 'vice_chairperson'
+export type Office = 'developer' | 'chairperson' | 'vice_chairperson' | 'elder'
 
 /** Leadership office; the database only lets admins change it and only admins hold one */
 export async function setUserOffice(userId: string, office: Office | null): Promise<User> {

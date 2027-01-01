@@ -788,7 +788,7 @@ UPDATE public.committees SET hero_image_url = 'local:kcm_0549' WHERE is_band AND
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS office VARCHAR;
 ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_office_check;
 ALTER TABLE public.users ADD CONSTRAINT users_office_check
-  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson'));
+  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson', 'elder'));
 
 -- Only admins may change roles or offices. auth.uid() is NULL in the SQL editor, which lets you set the first admin.
 CREATE OR REPLACE FUNCTION public.guard_role_change()
@@ -1281,3 +1281,12 @@ INSERT INTO public.committees (
   'Coordinator TBD', 'Music Committee Chair', 'Academic Year 2026–2027',
   true, 11, ARRAY['Praise & worship', 'Choir', 'Instrumentalists', 'Rehearsals'], 'local:kcm_0822'
 ) ON CONFLICT (slug) DO NOTHING;
+
+-- ════════════════ migrations/013_elder_office.sql ════════════════
+
+-- PCM Elder: an admin office whose home page is the reports dashboard
+-- Run after 012_music_committee.sql. Safe to run more than once.
+
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_office_check;
+ALTER TABLE public.users ADD CONSTRAINT users_office_check
+  CHECK (office IS NULL OR office IN ('developer', 'chairperson', 'vice_chairperson', 'elder'));

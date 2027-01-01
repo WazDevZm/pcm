@@ -24,6 +24,7 @@ export const BRAND_COLORS = {
 
 /** Leadership offices (public.users.office) */
 export const OFFICE_LABEL: Record<string, string> = {
+  elder: 'PCM Elder',
   developer: 'Developer',
   chairperson: 'PCM Chairperson',
   vice_chairperson: 'PCM Vice Chairperson',

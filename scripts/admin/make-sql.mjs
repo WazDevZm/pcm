@@ -6,10 +6,10 @@
  * Safe to run again: existing accounts get the passwords from credentials.local.json.
  *
  * With --new it also holds the whole database setup, for a brand-new empty project (run that once).
- * Without it, only migrations 006 to 012, for a project that is already set up.
+ * Without it, only migrations 006 to 013, for a project that is already set up.
  *
- * With --only <email> it writes supabase/<name>-login.local.sql instead: the Music Committee row and that
- * one login, leaving every other account and password alone.
+ * With --only <email> it writes supabase/<name>-login.local.sql instead: that one login and the
+ * migration it needs, leaving every other account and password alone.
  *
  *   node scripts/admin/make-sql.mjs [--new] [--rotate] [--only email]
  */
@@ -24,10 +24,10 @@ const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf
 const chosen = accounts.filter((a) => !only || a.email === only)
 if (!chosen.length) throw new Error(`No login for ${only}`)
 const migration = (only
-  ? ['migrations/012_music_committee.sql']
+  ? [chosen[0].office ? 'migrations/013_elder_office.sql' : 'migrations/012_music_committee.sql']
   : isNew
   ? ['setup.sql']
-  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql', 'migrations/011_member_photos.sql', 'migrations/012_music_committee.sql']
+  : ['migrations/006_leadership_and_publicity.sql', 'migrations/007_member_directory.sql', 'migrations/008_merch_store.sql', 'migrations/009_api_access.sql', 'migrations/010_merch_calls.sql', 'migrations/011_member_photos.sql', 'migrations/012_music_committee.sql', 'migrations/013_elder_office.sql']
 )
   .map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8'))
   .join('\n')
@@ -84,7 +84,7 @@ const sql = `-- CBU SDA PCM: dashboards, bands and logins (PRIVATE — contains 
 -- Paste the whole file into Supabase → SQL Editor → New query → Run.${isNew ? ' For a new, empty project: run it once.' : ' Safe to run more than once.'}
 -- Generated ${new Date().toISOString()} by scripts/admin/make-sql.mjs
 
--- ════════════════ 1. ${only ? 'Music Committee' : isNew ? 'Full database setup' : 'Migrations 006 to 012'} ════════════════
+-- ════════════════ 1. ${only ? 'Setup this login needs' : isNew ? 'Full database setup' : 'Migrations 006 to 013'} ════════════════
 ${migration}
 
 -- ════════════════ 2. Dashboard logins ════════════════

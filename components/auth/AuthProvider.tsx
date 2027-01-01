@@ -12,7 +12,7 @@ export type UserProfile = {
   name: string
   role: 'student' | 'leader' | 'admin'
   /** Named leadership office (admins only) — set by an admin or scripts/admin/provision.mjs */
-  office?: 'developer' | 'chairperson' | 'vice_chairperson' | null
+  office?: 'developer' | 'chairperson' | 'vice_chairperson' | 'elder' | null
   phone?: string
   /** Path in the private avatars bucket (see lib/data/avatar.ts) */
   avatar_url?: string | null

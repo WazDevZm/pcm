@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { AdminPage } from '@/components/admin/kit'
+import { ReportsDashboard } from '@/components/admin/ReportsDashboard'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { Badge, IconTile, Notice, cardClass, cardHoverClass } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
@@ -222,7 +223,12 @@ function BandsOverview() {
   )
 }
 
-export default function AdminDashboard() {
+export default function AdminHome() {
+  const { profile } = useAuth()
+  return profile?.office === 'elder' ? <ReportsDashboard home /> : <AdminDashboard />
+}
+
+function AdminDashboard() {
   const { profile, isLeader } = useAuth()
   const [counts, setCounts] = useState<AdminCounts | null>(null)
   const [error, setError] = useState('')
